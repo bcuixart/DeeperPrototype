@@ -251,6 +251,8 @@ bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
 	printf("[Level] Deserialized level: %s, size: %dx%d, background: %d\n", level.name, level.width, level.height, level.background);
     SetBackground((LevelBackgroundType)level.background);
     
+	uint8_t startX = level.start_tile_x;
+	uint8_t startY = level.start_tile_y;
 	uint8_t width = level.width;
 	uint8_t height = level.height;
 
@@ -260,7 +262,7 @@ bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
 		{
 			uint8_t tileId = level.tiles_kind[y * width + x];
 			if (tileId != 0) printf("[Level] Placing tile with ID %d at (%d, %d)\n", tileId, x, y);
-			if (tileId != 0) PlaceObjectById(tileId, x, y);
+			if (tileId != 0) PlaceObjectById(tileId, startX + x, startY + y);
 		}
 	}
 
@@ -289,6 +291,9 @@ bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
 	free(level.tiles_kind);
 
 	printf("[Level] Level deserialized successfully: %s\n", level.name);
+
+    ComputeLevelBounds();
+
 	return true;
 }
 
@@ -334,6 +339,8 @@ void Level::WriteLevelToFile(const std::string& fileName) const
 		}
 
     SerdeLevel level_base = {
+		.start_tile_x = x_min,
+		.start_tile_y = y_min,
         .height = height,
         .width = width,
         .version_major = kLevelVersionMajor,

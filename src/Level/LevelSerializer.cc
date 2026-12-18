@@ -9,7 +9,9 @@ const uint8_t BITS_IN_KIND =8, MAX_KIND =0b11111111;
 // ======= The impl =======
 
 typedef enum {
-  HEADERS_END = 0xF5, TILES_END = 0xF4,
+  HEADERS_END = 0xF3, 
+  START_TILE_X = 0xF4,
+  START_TILE_Y = 0xF5,
   HEIGHT = 0xF6,
   WIDTH = 0xF7,
   NAME = 0xF8,
@@ -92,8 +94,9 @@ HDF_SERDE_RESULT serialize(SerdeLevel level, uint8_t* output, uint64_t* bit_coun
 
   // --- Headers ---
   if (level.name_length > MAX_BYTES_IN_LEVELNAME) return LEVEL_NAME_TOO_LONG;
-
   w(s, NAME); w(s, level.name_length); for (size_t i=0;i<level.name_length;++i) w(s, level.name[i]);
+  w_header(s, START_TILE_X, level.start_tile_x);
+  w_header(s, START_TILE_Y, level.start_tile_y);
   w_header(s, HEIGHT,       level.height);
   w_header(s, WIDTH,        level.width);
   w_header(s, GOAL,         level.goal);
@@ -195,12 +198,14 @@ HDF_SERDE_RESULT deserialize(uint8_t* input, size_t input_length, SerdeLevel* le
         for (size_t i=0;i<4;++i) s->level->modification_date |= (r(s) << (i*8));
         break;
       }
-      case HEIGHT:      s->level->height      = r(s);  break;
-      case WIDTH:       s->level->width       = r(s);  break;
-      case GOAL:        s->level->goal        = r(s);  break;
-      case BACKGROUND:  s->level->background  = r(s);  break;
-      case WATER_LEVEL: s->level->water_level = r(s);  break;
-      case HEADERS_END: currently_reading_headers = 0; break;
+	  case START_TILE_X: s->level->start_tile_x = r(s); break;
+	  case START_TILE_Y: s->level->start_tile_y = r(s); break;
+      case HEIGHT:       s->level->height       = r(s); break;
+      case WIDTH:        s->level->width        = r(s); break;
+      case GOAL:         s->level->goal         = r(s); break;
+      case BACKGROUND:   s->level->background   = r(s); break;
+      case WATER_LEVEL:  s->level->water_level  = r(s); break;
+      case HEADERS_END:  currently_reading_headers = 0; break;
     }
   }
   if (level_output->height * level_output->width > MAX_TILES_IN_LEVEL)  return TOO_MANY_TILES;
@@ -218,6 +223,8 @@ HDF_SERDE_RESULT deserialize(uint8_t* input, size_t input_length, SerdeLevel* le
     } while (delta_chunk==MAX_DELTA);
 
     if (delta==0 && tidx>0) break;
+
+	printf("tidx=%zu, delta=%zu\n", tidx, delta);
 
     for (size_t di=0; di<delta; ++di) r_storetile(s,&tidx, 0); // through the delta, zero
 
@@ -284,6 +291,8 @@ int main() {
   __attribute((nonstring)) uint8_t name[13] = "Backflip Zone";
 
   SerdeLevel level_base = {
+    .start_tile_x = 12,
+	.start_tile_y = 5,
     .height = 13,
     .width = 26,
     .version_major = 2,
@@ -346,7 +355,8 @@ int main() {
 
 
 
-
+  if (level_base.start_tile_x != level_round_trip.start_tile_x) printf("\tSTART_TILE_X DIFFERENTS: '%02x' vs '%02x'\n", level_base.start_tile_x, level_round_trip.start_tile_x);
+  if (level_base.start_tile_y != level_round_trip.start_tile_y) printf("\tSTART_TILE_Y DIFFERENTS: '%02x' vs '%02x'\n", level_base.start_tile_y, level_round_trip.start_tile_y);
   if (level_base.height != level_round_trip.height) printf("\tHEIGHTS DIFFERENTS: '%02x' vs '%02x'\n", level_base.height, level_round_trip.height);
   if (level_base.width != level_round_trip.width)   printf("\tWIDTHS DIFFERENTS: '%02x' vs '%02x'\n", level_base.width, level_round_trip.width);
   if (level_base.version_major != level_round_trip.version_major) printf("\tVERSION_MAJOR DIFFERENTS: '%02x' vs '%02x'\n", level_base.version_major, level_round_trip.version_major);

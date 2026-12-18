@@ -25,6 +25,7 @@ It will also feature online multiplayer, or the best approximation thereof.
 - [X] Fix dynamic objects clipping through slopes with solid roof (47, 48)
 - [X] Fix dog stacked on dog not counting as grounded.
 - [X] Add swallowed check on slope sweeping in X axis. (Is it necessary?)
+- [ ] Fix dog sliding down thin slopes.
 - [ ] Determine how digging priorities are handled.
 - [ ] Add digging in centerX as a fail-safe option in case nothing is found in left or right.
 - [ ] Decide if a stunned dog that is stunned by another dog can change its interaction cause and depth.

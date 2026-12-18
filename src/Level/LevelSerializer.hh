@@ -26,6 +26,8 @@
 #include <string.h>
 
 typedef struct {
+	uint8_t  start_tile_x;
+	uint8_t  start_tile_y;
 	uint8_t  height;
 	uint8_t  width;
 	uint8_t  version_major;
