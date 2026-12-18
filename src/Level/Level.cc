@@ -201,7 +201,6 @@ bool Level::BuildLevelFromStream(std::istream& stream)
     }
 
     ComputeLevelBounds();
-
     return true;
 }
 
@@ -337,6 +336,9 @@ void Level::WriteLevelToFile(const std::string& fileName) const
             if (_tileIds[y][x]) tiles_kind[i] = _tileIds[y][x];
             ++i;
 		}
+
+    for (const Placement& p : _objectPlacements)
+		tiles_kind[(int)(p.placedPosition.y - y_min) * width + (int)(p.placedPosition.x - x_min)] = (char)p.id;
 
     SerdeLevel level_base = {
 		.start_tile_x = x_min,
