@@ -51,7 +51,7 @@ void LevelManager::ReceiveInput(const std::array<uint8_t, MAX_PLAYERS>& input)
 
 void LevelManager::LoadLevelFromFile(const std::string& fileName, const LevelPlayers& players, uint32_t seed)
 {
-    if (_level.BuildLevelFromFile(fileName)) SpawnDogs(players, seed);
+    if (_level.BuildLevelFromFileAmat(fileName)) SpawnDogs(players, seed);
 }
 
 void LevelManager::LoadLevelFromStream(std::istream& stream, const LevelPlayers& players, uint32_t seed)

@@ -140,17 +140,6 @@ void Level::ClearLevel()
     ComputeLevelBounds();
 }
 
-bool Level::BuildLevelFromFile(const std::string& fileName)
-{
-    std::ifstream file("assets/levels/" + fileName + ".dgl");
-    if (!file.is_open())
-    {
-        std::cerr << "[Level] No s'ha pogut obrir el nivell: " << fileName << "\n";
-        return false;
-    }
-    return BuildLevelFromStream(file);
-}
-
 bool Level::BuildLevelFromStream(std::istream& stream)
 {
     ClearLevel();
@@ -260,7 +249,6 @@ bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
 		for (uint8_t x = 0; x < width; ++x)
 		{
 			uint8_t tileId = level.tiles_kind[y * width + x];
-			if (tileId != 0) printf("[Level] Placing tile with ID %d at (%d, %d)\n", tileId, x, y);
 			if (tileId != 0) PlaceObjectById(tileId, startX + x, startY + y);
 		}
 	}
