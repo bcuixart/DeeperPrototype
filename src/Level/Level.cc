@@ -140,7 +140,7 @@ void Level::ClearLevel()
     ComputeLevelBounds();
 }
 
-bool Level::BuildLevelFromStream(std::istream& stream)
+bool Level::BuildLevelFromPlaytestStream(std::istream& stream)
 {
     ClearLevel();
 
@@ -209,23 +209,18 @@ bool Level::BuildLevelFromFileAmat(const std::string& fileName)
     std::vector<uint8_t> stream(streamSize);
     file.read(reinterpret_cast<char*>(stream.data()), streamSize);
 
-    return BuildLevelFromStreamAmat(stream.data(), streamSize);
-}
-
-bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
-{
     SerdeLevel level;
 
     level.name = (uint8_t*)calloc(MAX_BYTES_IN_LEVELNAME, sizeof(uint8_t));
     level.tiles_kind = (uint8_t*)calloc(MAX_TILES_IN_LEVEL, sizeof(uint8_t));
 
-	if (!stream || !level.name || !level.tiles_kind)
-	{
-		std::cerr << "[Level] Error allocating memory for level deserialization\n";
-		return false;
-	}
+    if (!stream.data() || !level.name || !level.tiles_kind)
+    {
+        std::cerr << "[Level] Error allocating memory for level deserialization\n";
+        return false;
+    }
 
-    if (deserialize(stream, streamSize, &level) != OK)
+    if (deserialize(stream.data(), streamSize, &level) != OK)
     {
         std::cerr << "[Level] Error deserializing level from stream\n";
         free(level.name); free(level.tiles_kind); return false;
@@ -236,22 +231,22 @@ bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
         std::cerr << "[Level] Invalid background type\n";
         free(level.name); free(level.tiles_kind); return false;
     }
-	printf("[Level] Deserialized level: %s, size: %dx%d, background: %d\n", level.name, level.width, level.height, level.background);
+    printf("[Level] Deserialized level: %s, size: %dx%d, background: %d\n", level.name, level.width, level.height, level.background);
     SetBackground((LevelBackgroundType)level.background);
-    
-	uint8_t startX = level.start_tile_x;
-	uint8_t startY = level.start_tile_y;
-	uint8_t width = level.width;
-	uint8_t height = level.height;
 
-	for (uint8_t y = 0; y < height; ++y)
-	{
-		for (uint8_t x = 0; x < width; ++x)
-		{
-			uint8_t tileId = level.tiles_kind[y * width + x];
-			if (tileId != 0) PlaceObjectById(tileId, startX + x, startY + y);
-		}
-	}
+    uint8_t startX = level.start_tile_x;
+    uint8_t startY = level.start_tile_y;
+    uint8_t width = level.width;
+    uint8_t height = level.height;
+
+    for (uint8_t y = 0; y < height; ++y)
+    {
+        for (uint8_t x = 0; x < width; ++x)
+        {
+            uint8_t tileId = level.tiles_kind[y * width + x];
+            if (tileId != 0) PlaceObjectById(tileId, startX + x, startY + y);
+        }
+    }
 
     for (int y = 0; y < kMaxLevelHeight; ++y)
         for (int x = 0; x < kMaxLevelWidth; ++x)
@@ -274,17 +269,17 @@ bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
         }
     }
 
-	free(level.name);
-	free(level.tiles_kind);
+    free(level.name);
+    free(level.tiles_kind);
 
-	printf("[Level] Level deserialized successfully: %s\n", level.name);
+    printf("[Level] Level deserialized successfully: %s\n", level.name);
 
     ComputeLevelBounds();
 
-	return true;
+    return true;
 }
 
-void Level::WriteLevelToStream(std::ostream& out) const
+void Level::WriteLevelToPlaytestStream(std::ostream& out) const
 {
     out << (int)_backgroundTypeIndex << "\n";
 

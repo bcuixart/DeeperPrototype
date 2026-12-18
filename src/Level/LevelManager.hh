@@ -25,7 +25,7 @@ public:
 	void ReceiveInput(const std::array<uint8_t, MAX_PLAYERS>& input);
 
 	void LoadLevelFromFile(const std::string& fileName, const LevelPlayers& players, uint32_t spawnSeed);
-	void LoadLevelFromStream(std::istream& stream, const LevelPlayers& players, uint32_t spawnSeed);
+	void LoadLevelFromPlaytestStream(std::istream& stream, const LevelPlayers& players, uint32_t spawnSeed);
 
 	void SetScoreCallback(std::function<void(uint8_t, int)> cb) { _onScore = std::move(cb); }
 	void NotifyScore(const LevelObject* cause, int points);

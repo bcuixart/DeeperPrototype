@@ -18,7 +18,7 @@ public:
 
 	void LoadEmptyLevel();
 
-	void GetLevelDataToPlaytest(std::ostream& stream) const { _level.WriteLevelToStream(stream); };
+	void GetLevelDataToPlaytest(std::ostream& stream) const { _level.WriteLevelToPlaytestStream(stream); };
 
 	bool CanEnterPlaytest() const { return _level.CanEnterPlaytest(); }
 

@@ -360,7 +360,7 @@ void GameManager::StartPlaytestLevel()
 
     _levelTick = 0;
     _levelManager = std::make_unique<LevelManager>();
-    _levelManager->LoadLevelFromStream(levelText, players, rng());
+    _levelManager->LoadLevelFromPlaytestStream(levelText, players, rng());
 
     std::array<bool, kMaxSlots> active{};
     active[0] = true;
