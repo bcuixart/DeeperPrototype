@@ -209,18 +209,23 @@ bool Level::BuildLevelFromFileAmat(const std::string& fileName)
     std::vector<uint8_t> stream(streamSize);
     file.read(reinterpret_cast<char*>(stream.data()), streamSize);
 
+	return BuildLevelFromStreamAmat(stream.data(), streamSize);
+}
+
+bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
+{
     SerdeLevel level;
 
     level.name = (uint8_t*)calloc(MAX_BYTES_IN_LEVELNAME, sizeof(uint8_t));
     level.tiles_kind = (uint8_t*)calloc(MAX_TILES_IN_LEVEL, sizeof(uint8_t));
 
-    if (!stream.data() || !level.name || !level.tiles_kind)
+    if (!stream || !level.name || !level.tiles_kind)
     {
         std::cerr << "[Level] Error allocating memory for level deserialization\n";
         return false;
     }
 
-    if (deserialize(stream.data(), streamSize, &level) != OK)
+    if (deserialize(stream, streamSize, &level) != OK)
     {
         std::cerr << "[Level] Error deserializing level from stream\n";
         free(level.name); free(level.tiles_kind); return false;
@@ -301,55 +306,8 @@ void Level::WriteLevelToFile(const std::string& fileName) const
 	if (fileName.empty()) return;
 	if (fileName.length() > MAX_BYTES_IN_LEVELNAME) return;
 
-	char* name = (char*)fileName.c_str();
-    if (strlen(name) > MAX_BYTES_IN_LEVELNAME) return;
-
-	uint8_t width = (uint8_t)_levelBounds.width;
-	uint8_t height = (uint8_t)_levelBounds.height;
-	uint8_t x_min = (uint8_t)_levelBounds.x;
-	uint8_t y_min = (uint8_t)_levelBounds.y;
-	uint8_t x_max = (uint8_t)(_levelBounds.x + width);
-	uint8_t y_max = (uint8_t)(_levelBounds.y + height);
-
-	uint8_t tiles_kind[width * height] = { 0 };
-    size_t i = 0;
-    for (int y = y_min; y < y_max; ++y)
-        for (int x = x_min; x < x_max; ++x) 
-        {
-            if (_tileIds[y][x]) tiles_kind[i] = _tileIds[y][x];
-            ++i;
-		}
-
-    for (const Placement& p : _objectPlacements)
-		tiles_kind[(int)(p.placedPosition.y - y_min) * width + (int)(p.placedPosition.x - x_min)] = (char)p.id;
-
-    SerdeLevel level_base = {
-		.start_tile_x = x_min,
-		.start_tile_y = y_min,
-        .height = height,
-        .width = width,
-        .version_major = kLevelVersionMajor,
-        .version_minor = kLevelVersionMinor,
-        .name = (uint8_t*) name,
-        .name_length = fileName.length(),
-        .goal = 0,
-        .background = (uint8_t)_backgroundTypeIndex,
-        .water_level = 0,
-        .modification_date = 1794063605,
-        .tiles_kind = tiles_kind,
-        .tiles_variant = NULL,
-    };
-
-    printf("Now serializing");
-
     uint64_t count = 0;
-    if (serialize(level_base, NULL, &count) != OK) 
-    {
-		printf("Error serializing level to file: %s\n", fileName.c_str());
-        return;
-    }
-    uint8_t* output = (uint8_t*)calloc(count, sizeof(uint8_t));
-    serialize(level_base, output, NULL);
+    uint8_t* output = WriteLevelToStreamAmat((char*)fileName.c_str(), count);
 
 	FILE* fd_write = fopen(("assets/levels/" + fileName + ".dgl").c_str(), "wb");
 	if (fd_write == NULL) {
@@ -364,6 +322,60 @@ void Level::WriteLevelToFile(const std::string& fileName) const
 	printf("Level serialized successfully to file: %s\n", fileName.c_str());
 	fclose(fd_write);
 	free(output);
+}
+
+uint8_t* Level::WriteLevelToStreamAmat(char* name, uint64_t& count) const
+{
+    if (strlen(name) > MAX_BYTES_IN_LEVELNAME) return NULL;
+
+    uint8_t width = (uint8_t)_levelBounds.width;
+    uint8_t height = (uint8_t)_levelBounds.height;
+    uint8_t x_min = (uint8_t)_levelBounds.x;
+    uint8_t y_min = (uint8_t)_levelBounds.y;
+    uint8_t x_max = (uint8_t)(_levelBounds.x + width);
+    uint8_t y_max = (uint8_t)(_levelBounds.y + height);
+
+    uint8_t tiles_kind[width * height] = { 0 };
+    size_t i = 0;
+    for (int y = y_min; y < y_max; ++y)
+        for (int x = x_min; x < x_max; ++x)
+        {
+            if (_tileIds[y][x]) tiles_kind[i] = _tileIds[y][x];
+            ++i;
+        }
+
+    for (const Placement& p : _objectPlacements)
+        tiles_kind[(int)(p.placedPosition.y - y_min) * width + (int)(p.placedPosition.x - x_min)] = (char)p.id;
+
+    SerdeLevel level_base = {
+        .start_tile_x = x_min,
+        .start_tile_y = y_min,
+        .height = height,
+        .width = width,
+        .version_major = kLevelVersionMajor,
+        .version_minor = kLevelVersionMinor,
+        .name = (uint8_t*)name,
+        .name_length = strlen(name),
+        .goal = 0,
+        .background = (uint8_t)_backgroundTypeIndex,
+        .water_level = 0,
+        .modification_date = 1794063605,
+        .tiles_kind = tiles_kind,
+        .tiles_variant = NULL,
+    };
+
+    printf("Now serializing");
+
+    count = 0;
+    if (serialize(level_base, NULL, &count) != OK)
+    {
+        printf("Error serializing level to file: %s\n", name);
+        return NULL;
+    }
+    uint8_t* output = (uint8_t*)calloc(count, sizeof(uint8_t));
+    serialize(level_base, output, NULL);
+
+    return output;
 }
 
 void Level::SetBackground(LevelBackgroundType backgroundType)
