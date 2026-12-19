@@ -9,7 +9,7 @@ Level::Level(LevelManager* levelManager)
 
 Level::~Level()
 {
-
+    
 }
 
 void Level::Update(const float deltaTime)
@@ -140,109 +140,53 @@ void Level::ClearLevel()
     ComputeLevelBounds();
 }
 
-bool Level::BuildLevelFromPlaytestStream(std::istream& stream)
-{
-    ClearLevel();
-
-    int bg;
-    stream >> bg;
-    _backgroundTypeIndex = static_cast<LevelBackgroundType>(bg);
-
-    stream.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-    std::cout << "[Level] Carregant nivell amb fons: " << bg << "\n";
-    if (!stream || bg < 0 || _backgroundTypeIndex >= LevelBackgroundType::Count)
-    {
-        std::cerr << "[Level] Tipus de fons invàlid\n";
-        return false;
-    }
-    SetBackground(_backgroundTypeIndex);
-
-    for (int y = 0; y < kMaxLevelHeight; ++y)
-    {
-        std::string row;
-        std::getline(stream, row);
-
-        row.resize(kMaxLevelWidth, ' ');
-
-        for (int x = 0; x < kMaxLevelWidth; ++x) PlaceObjectById((uint8_t)row[x], x, y); 
-    }
-
-    for (int y = 0; y < kMaxLevelHeight; ++y)
-        for (int x = 0; x < kMaxLevelWidth; ++x)
-            if (_levelTiles[y][x]) UpdateTileAutotile(x, y);
-
-    for (int y = 0; y < kMaxLevelHeight; ++y)
-        for (int x = 0; x < kMaxLevelWidth; ++x)
-            if (_levelTiles[y][x]) SetTileSideCollisionMask(x, y);
-
-    // Populate grabbables list
-    for (auto& o : _levelObjects)
-    {
-        if (o->GetGrabbableType() != GrabbableType::None)
-        {
-            if (_grabbables.size() < kMaxGrabbables) 
-            {
-                _grabbables.push_back(o.get());
-                o->SetGrabbableIndex(static_cast<uint8_t>(_grabbables.size() - 1));
-            }
-        }
-    }
-
-    ComputeLevelBounds();
-    return true;
-}
-
-bool Level::BuildLevelFromFileAmat(const std::string& fileName)
-{
-    std::ifstream file("assets/levels/" + fileName + ".dgl", std::ios::binary);
-    if (!file.is_open())
-    {
-        std::cerr << "[Level] No s'ha pogut obrir el nivell: " << fileName << "\n";
-        return false;
-    }
-
-    file.seekg(0, std::ios::end);
-    size_t streamSize = file.tellg();
-    file.seekg(0, std::ios::beg);
-
-    std::vector<uint8_t> stream(streamSize);
-    file.read(reinterpret_cast<char*>(stream.data()), streamSize);
-
-	return BuildLevelFromStreamAmat(stream.data(), streamSize);
-}
-
 bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
 {
     SerdeLevel level;
 
-    level.name = (uint8_t*)calloc(MAX_BYTES_IN_LEVELNAME, sizeof(uint8_t));
-    level.tiles_kind = (uint8_t*)calloc(MAX_TILES_IN_LEVEL, sizeof(uint8_t));
+    if (!stream || streamSize <= 0) 
+    {
+		std::cerr << "[Level] Invalid stream or stream size for level deserialization\n";
+        return false;
+    }
 
-    if (!stream || !level.name || !level.tiles_kind)
+    level.name = (uint8_t*) calloc(MAX_BYTES_IN_LEVELNAME, sizeof(uint8_t));
+    level.tiles_kind = (uint8_t*) calloc(MAX_TILES_IN_LEVEL, sizeof(uint8_t));
+
+    if (!level.name || !level.tiles_kind)
     {
         std::cerr << "[Level] Error allocating memory for level deserialization\n";
+		if (level.name) free(level.name);
+		if (level.tiles_kind) free(level.tiles_kind);
         return false;
     }
 
     if (deserialize(stream, streamSize, &level) != OK)
     {
         std::cerr << "[Level] Error deserializing level from stream\n";
-        free(level.name); free(level.tiles_kind); return false;
+        free(level.name); free(level.tiles_kind); 
+        return false;
     }
 
     if (level.background < 0 || level.background >= (uint8_t)LevelBackgroundType::Count)
     {
         std::cerr << "[Level] Invalid background type\n";
-        free(level.name); free(level.tiles_kind); return false;
+        free(level.name); free(level.tiles_kind); 
+        return false;
     }
-    printf("[Level] Deserialized level: %s, size: %dx%d, background: %d\n", level.name, level.width, level.height, level.background);
     SetBackground((LevelBackgroundType)level.background);
 
     uint8_t startX = level.start_tile_x;
     uint8_t startY = level.start_tile_y;
     uint8_t width = level.width;
     uint8_t height = level.height;
+
+	if (startX + width > kMaxLevelWidth || startY + height > kMaxLevelHeight)
+	{
+		std::cerr << "[Level] Level dimensions exceed maximum allowed size\n";
+		free(level.name); free(level.tiles_kind);
+		return false;
+	}
 
     for (uint8_t y = 0; y < height; ++y)
     {
@@ -274,58 +218,17 @@ bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
         }
     }
 
+    ComputeLevelBounds();
+
     free(level.name);
     free(level.tiles_kind);
-
-    printf("[Level] Level deserialized successfully: %s\n", level.name);
-
-    ComputeLevelBounds();
 
     return true;
 }
 
-void Level::WriteLevelToPlaytestStream(std::ostream& out) const
-{
-    out << (int)_backgroundTypeIndex << "\n";
-
-    std::array<std::string, kMaxLevelHeight> rows;
-    for (auto& r : rows) r.assign(kMaxLevelWidth, '.');
-
-    for (int y = 0; y < kMaxLevelHeight; ++y)
-        for (int x = 0; x < kMaxLevelWidth; ++x)
-            if (_tileIds[y][x]) rows[y][x] = (char)_tileIds[y][x];
-
-    for (const Placement& p : _objectPlacements)
-        rows[(int)p.placedPosition.y][(int)p.placedPosition.x] = (char)p.id;
-
-    for (const auto& r : rows) out << r << '\n';
-}
-
-void Level::WriteLevelToFile(const std::string& fileName) const
-{
-	if (fileName.empty()) return;
-	if (fileName.length() > MAX_BYTES_IN_LEVELNAME) return;
-
-    uint64_t count = 0;
-    uint8_t* output = WriteLevelToStreamAmat((char*)fileName.c_str(), count);
-
-	FILE* fd_write = fopen(("assets/levels/" + fileName + ".dgl").c_str(), "wb");
-	if (fd_write == NULL) {
-		printf("Error opening file for writing: %s\n", fileName.c_str());
-		return;
-	}
-	if (fwrite(output, sizeof(uint8_t), count, fd_write) != count) {
-		printf("Error writing to file: %s\n", fileName.c_str());
-		return;
-	}
-
-	printf("Level serialized successfully to file: %s\n", fileName.c_str());
-	fclose(fd_write);
-	free(output);
-}
-
 uint8_t* Level::WriteLevelToStreamAmat(char* name, uint64_t& count) const
 {
+	if (!name || strlen(name) == 0) return NULL;
     if (strlen(name) > MAX_BYTES_IN_LEVELNAME) return NULL;
 
     uint8_t width = (uint8_t)_levelBounds.width;
@@ -363,8 +266,6 @@ uint8_t* Level::WriteLevelToStreamAmat(char* name, uint64_t& count) const
         .tiles_kind = tiles_kind,
         .tiles_variant = NULL,
     };
-
-    printf("Now serializing");
 
     count = 0;
     if (serialize(level_base, NULL, &count) != OK)

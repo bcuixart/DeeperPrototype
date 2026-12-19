@@ -7,6 +7,7 @@
 #include "raygui.h"
 
 #include "Level/Level.hh"
+#include "Level/LevelFileManager.hh"
 
 class EditorManager {
 public:
@@ -18,7 +19,7 @@ public:
 
 	void LoadEmptyLevel();
 
-	void GetLevelDataToPlaytest(std::ostream& stream) const { _level.WriteLevelToPlaytestStream(stream); };
+	uint8_t* GetLevelDataToPlaytest(size_t& streamSize) const { return _level.WriteLevelToStreamAmat(EDITOR_PLAYTEST_LEVEL_NAME, streamSize); };
 
 	bool CanEnterPlaytest() const { return _level.CanEnterPlaytest(); }
 
@@ -27,7 +28,8 @@ protected:
 private:
 	void RenderEditorUI(const float deltaTime);
 
-	void LoadLevelFromFileAmat(const std::string& fileName);
+	bool SaveLevelToFileAmat(const std::string& fileName);
+	bool LoadLevelFromFileAmat(const std::string& fileName);
 
 	void HandleAddingObjects();
 	void HandleRemovingObjects();
@@ -49,6 +51,7 @@ private:
 
 	mutable char _fileName[MAX_BYTES_IN_LEVELNAME] = "level_saved";
 	mutable bool _fileNameEditMode = false;
+	char* EDITOR_PLAYTEST_LEVEL_NAME = (char*)"EditorLevel";
 
 	constexpr static float kEditorCamMoveSpeed = 1000.0f;
 	constexpr static float kEditorCamZoomSpeed = 25.0f;

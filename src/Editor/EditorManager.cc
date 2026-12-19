@@ -77,18 +77,24 @@ void EditorManager::RenderEditorUI(const float deltaTime)
     if (GuiTextBox(Rectangle{ sw - 500.0f, sh - 97.0f, 300.0f, 67.0f }, _fileName, 64, _fileNameEditMode))
     {
         _fileNameEditMode = !_fileNameEditMode;
+
+        return;
     }
 
 	if (GuiButton(Rectangle{ sw - 77.0f, sh - 97.0f, 67.0f, 67.0f }, "Save Level"))
 	{
 		_fileNameEditMode = false;
-		_level.WriteLevelToFile(_fileName);
+		SaveLevelToFileAmat(_fileName);
+
+        return;
 	}
 
     if (GuiButton(Rectangle{ sw - 157.0f, sh - 97.0f, 67.0f, 67.0f }, "Load Level"))
     {
         _fileNameEditMode = false;
         LoadLevelFromFileAmat(_fileName);
+
+        return;
     }
 }
 
@@ -99,12 +105,53 @@ void EditorManager::LoadEmptyLevel()
 	_cam = _level.FitCameraToBounds(1.0f, 16.0f, 9.0f);
 }
 
-void EditorManager::LoadLevelFromFileAmat(const std::string& fileName)
+bool EditorManager::SaveLevelToFileAmat(const std::string& fileName)
+{
+    size_t size = 0;
+    uint8_t* levelStream = _level.WriteLevelToStreamAmat(_fileName, size);
+    if (!levelStream || size <= 0)
+    {
+        printf("Error serializing level to stream\n");
+        if (levelStream) free(levelStream);
+        return false;
+    }
+
+    if (!WriteLevelStreamToFile(_fileName, levelStream, size))
+    {
+        printf("Error saving level to file: %s\n", _fileName);
+        free(levelStream);
+        return false;
+    }
+
+    free(levelStream);
+    return true;
+}
+
+bool EditorManager::LoadLevelFromFileAmat(const std::string& fileName)
 {
 	_level.ClearLevel();
-    _level.BuildLevelFromFileAmat(fileName);
 
+    size_t size = 0;
+    uint8_t* levelStream = LoadLevelStreamFromFile(_fileName, size);
+    if (!levelStream || size <= 0)
+    {
+        printf("Error reading level stream\n");
+		if (levelStream) free(levelStream);
+        return false;
+    }
+
+    if (!_level.BuildLevelFromStreamAmat(levelStream, size))
+    {
+        printf("Error building level from stream: %s\n", _fileName);
+		free(levelStream);
+        return false;
+    }
+
+	free(levelStream);
+    
     _cam = _level.FitCameraToBounds(1.0f, 16.0f, 9.0f);
+
+    return true;
 }
 
 void EditorManager::HandleAddingObjects()

@@ -49,14 +49,40 @@ void LevelManager::ReceiveInput(const std::array<uint8_t, MAX_PLAYERS>& input)
     }
 }
 
-void LevelManager::LoadLevelFromFile(const std::string& fileName, const LevelPlayers& players, uint32_t seed)
+bool LevelManager::LoadLevelFromFile(const std::string& fileName, const LevelPlayers& players, uint32_t seed)
 {
-    if (_level.BuildLevelFromFileAmat(fileName)) SpawnDogs(players, seed);
+    size_t size = 0;
+    uint8_t* levelStream = LoadLevelStreamFromFile(fileName, size);
+    if (!levelStream || size <= 0)
+    {
+        printf("Error reading level stream\n");
+        if (levelStream) free(levelStream);
+        return false;
+    }
+
+    if (!LoadLevelFromStream(levelStream, size, players, seed))
+    {
+        printf("Error building level from stream: %s\n", fileName.c_str());
+        free(levelStream);
+        return false;
+    }
+
+    free(levelStream);
+
+    return true;
 }
 
-void LevelManager::LoadLevelFromPlaytestStream(std::istream& stream, const LevelPlayers& players, uint32_t seed)
+bool LevelManager::LoadLevelFromStream(uint8_t* data, size_t size, const LevelPlayers& players, uint32_t seed)
 {
-    if (_level.BuildLevelFromPlaytestStream(stream)) SpawnDogs(players, seed);
+    if (!_level.BuildLevelFromStreamAmat(data, size))
+    {
+        printf("Error building level from stream\n");
+        return false;
+    }
+
+    SpawnDogs(players, seed);
+
+    return true;
 }
 
 void LevelManager::SpawnDogs(const LevelPlayers& players, uint32_t spawnSeed)

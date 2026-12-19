@@ -8,6 +8,7 @@
 #include <functional>
 
 #include "Level.hh"
+#include "LevelFileManager.hh"
 #include "Utils/DeterministicRNG.hh"
 #include "LevelObjects/LevelObjectDog.hh"
 
@@ -24,8 +25,8 @@ public:
 
 	void ReceiveInput(const std::array<uint8_t, MAX_PLAYERS>& input);
 
-	void LoadLevelFromFile(const std::string& fileName, const LevelPlayers& players, uint32_t spawnSeed);
-	void LoadLevelFromPlaytestStream(std::istream& stream, const LevelPlayers& players, uint32_t spawnSeed);
+	bool LoadLevelFromFile(const std::string& fileName, const LevelPlayers& players, uint32_t spawnSeed);
+	bool LoadLevelFromStream(uint8_t* data, size_t size, const LevelPlayers& players, uint32_t spawnSeed);
 
 	void SetScoreCallback(std::function<void(uint8_t, int)> cb) { _onScore = std::move(cb); }
 	void NotifyScore(const LevelObject* cause, int points);

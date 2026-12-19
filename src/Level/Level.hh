@@ -41,11 +41,7 @@ public:
 
 	void ClearLevel();
 
-	bool BuildLevelFromPlaytestStream(std::istream& stream);
-	bool BuildLevelFromFileAmat(const std::string& fileName);
 	bool BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize);
-	void WriteLevelToPlaytestStream(std::ostream& stream) const;
-	void WriteLevelToFile(const std::string& fileName) const;
 	uint8_t* WriteLevelToStreamAmat(char* name, uint64_t& count) const;
 
 	void SetBackground(LevelBackgroundType backgroundType);

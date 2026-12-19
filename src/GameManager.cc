@@ -347,8 +347,15 @@ void GameManager::BeginLevel(const std::string& levelName, const LevelPlayers& p
 
 void GameManager::StartPlaytestLevel()
 {
-    std::stringstream levelText;
-    _editorManager->GetLevelDataToPlaytest(levelText);
+	size_t streamSize = 0;
+	uint8_t* levelData = _editorManager->GetLevelDataToPlaytest(streamSize);
+
+	if (!levelData || streamSize <= 0)
+	{
+		printf("Error getting level data to playtest\n");
+		if (levelData) free(levelData);
+		return;
+	}
 
     LevelPlayers players;
     players[0].active  = true;
@@ -360,7 +367,15 @@ void GameManager::StartPlaytestLevel()
 
     _levelTick = 0;
     _levelManager = std::make_unique<LevelManager>();
-    _levelManager->LoadLevelFromPlaytestStream(levelText, players, rng());
+	if (!_levelManager->LoadLevelFromStream(levelData, streamSize, players, rng()))
+	{
+		printf("Error loading level from stream\n");
+		_levelManager.reset();
+		free(levelData);
+		return;
+	}
+
+	free(levelData);
 
     std::array<bool, kMaxSlots> active{};
     active[0] = true;
