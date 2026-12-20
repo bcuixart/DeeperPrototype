@@ -10,6 +10,12 @@
 class Level;
 class LevelObject;
 
+struct SurfaceProperties
+{
+    float groundFriction;
+    float walkAccelerationTime;
+};
+
 class PhysicsManager {
 public:
 	PhysicsManager(Level* level);

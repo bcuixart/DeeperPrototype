@@ -13,6 +13,8 @@ public:
 
 	LevelObjectTileType GetTileType() const override;
 
+	SurfaceType GetSurfaceType() const override { return SurfaceType::SlipperyGround; }
+
 protected:
 
 private:

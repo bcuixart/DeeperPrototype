@@ -49,6 +49,7 @@ public:
 
     void StartSliding();
 
+	float GetGroundFrictionScale() const override { return _groundFrictionScale; }
     float GetSlopeAcceleration() const override { return (_state == DogState::Sliding || _state == DogState::Stunned) ? kSlideAcceleration : 0.0f; }
 
     bool IsInDefaultState() const { return _state == DogState::Default; }
@@ -69,6 +70,8 @@ private:
     void Update_Sliding(const float deltaTime);
     void Update_InTerrain(const float deltaTime);
     void Update_Stunned(const float deltaTime);
+
+	float DefaultMoveVelocity(float v, float target, float rampTime, float dt);
 
     void StartJump();
     void DoBarkJump();
@@ -133,6 +136,7 @@ private:
     bool _isFacingLeft = false;
     bool _isJumping = false;
     float _jumpTimer{0.0f};
+    float _groundFrictionScale{1.0f};
 
     bool _canDoBarkJump{false};
     float _barkCooldownTimer{0.0f};

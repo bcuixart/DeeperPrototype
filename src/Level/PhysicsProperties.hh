@@ -1,6 +1,8 @@
 #ifndef PHYSICSPROPERTIES_HH
 #define PHYSICSPROPERTIES_HH
 
+#include <unordered_map>
+
 enum class HitboxType {
 	Solid,				// Fully solid, does not move, can be dug (Tiles)
 	SolidMaybeSloped,   // Fully solid, does not move, can be dug (Sloped tiles that may or may not act as actual slopes)
@@ -12,6 +14,31 @@ enum class HitboxType {
 	Trampoline,			// Cannot move, only affects entities from top (Trampolines, duh.)
 	ForceField,         // Cannot move, not solid (Force fields, etc.)
 	Trigger,            // Cannot move, not solid but can trigger events (Bones, small bushes, etc.)
+};
+
+enum class SurfaceType { 
+	None, 
+	FlatGround, 
+	SlipperyGround, 
+	SlopedLeftGround, 
+	SlopedRightGround, 
+	Count 
+};
+
+const std::unordered_map<SurfaceType, float> surfaceFrictionMap = {
+	{ SurfaceType::None, 0.0f },
+	{ SurfaceType::FlatGround, 0.1f },
+	{ SurfaceType::SlipperyGround, 0.75f },
+	{ SurfaceType::SlopedLeftGround, 0.53f },
+	{ SurfaceType::SlopedRightGround, 0.53f }
+};
+
+const std::unordered_map<SurfaceType, float> surfaceWalkAccelerationMap = {
+	{ SurfaceType::None, 0.0f },
+	{ SurfaceType::FlatGround, 0.0f },
+	{ SurfaceType::SlipperyGround, 0.45f },
+	{ SurfaceType::SlopedLeftGround, 0.0f },
+	{ SurfaceType::SlopedRightGround, 0.0f }
 };
 
 #endif

@@ -80,32 +80,31 @@ void LevelObjectDog::Update_Default(const float deltaTime)
         _level->BarkAt(this);
     }
 
-    float currentVelocityX = GetVelocityX();
-    float desiredVelocityX = kWalkSpeed * _inputAxisX;
-
-    // Update facing direction based on input
     if (_inputAxisX > 0.0f) _isFacingLeft = false;
     else if (_inputAxisX < 0.0f) _isFacingLeft = true;
 
-    if (desiredVelocityX != 0.0f)
+    const float v = GetVelocityX();
+    const float target = kWalkSpeed * _inputAxisX;
+	// 0 means instant snap to full walk speed, more than 0 means gradual acceleration to full walk speed (slippery surfaces)
+    const float walkAcceleration = _isGrounded ? surfaceWalkAccelerationMap.at(_surfaceTypeStandingOn) : 0.0f;
+
+    bool steering = false;
+    if (target != 0.0f)
     {
-        // If below walk speed or moving in opposite direction, set velocity to desired velocity
-        const bool belowOrOpposite = fabsf(currentVelocityX) < fabsf(desiredVelocityX)
-                                    || (currentVelocityX >= 0.0f) != (desiredVelocityX >= 0.0f);
-        if (belowOrOpposite) SetVelocityX(desiredVelocityX);
-        // Apply friction if no input and grounded, but don't stop if moving faster than walk speed
-        else if (_isGrounded) SetVelocityX(currentVelocityX * powf(kGroundFriction, deltaTime));
+		// If input is given, accelerate towards the target velocity only if
+		// the current velocity is in the same direction or if the current velocity is slower than the target velocity (to allow steering)
+        const bool sameDir = (v == 0.0f) || ((v > 0.0f) == (target > 0.0f));
+        const bool canSteer = sameDir ? fabsf(v) < fabsf(target) : fabsf(v) <= kWalkSpeed;
+
+        if (canSteer) { SetVelocityX(DefaultMoveVelocity(v, target, walkAcceleration, deltaTime)); steering = true; }
     }
-    // Stop horizontal movement if no input and below walk speed
-    else if (fabsf(currentVelocityX) <= kWalkSpeed && (_inputAxisX == 0.0f && _inputAxisXPrev != 0.0f))
+    else if (fabsf(v) <= kWalkSpeed)
     {
-        SetVelocityX(0.0f);
+        // No input and slow: brake (instant on normal ground, gradual on ice)
+        SetVelocityX(DefaultMoveVelocity(v, 0.0f, walkAcceleration, deltaTime));
+        steering = true;
     }
-    // Apply friction if no input and grounded
-    else if (_isGrounded)
-    {
-        SetVelocityX(currentVelocityX * powf(kGroundFriction, deltaTime));
-    }
+    _groundFrictionScale = steering ? 0.0f : 1.0f;
 
     // Dig mechanic
     if (_inputDig && !_inputDigPrev) 
@@ -118,11 +117,23 @@ void LevelObjectDog::Update_Default(const float deltaTime)
     }
 }
 
+float LevelObjectDog::DefaultMoveVelocity(float v, float target, float rampTime, float dt)
+{
+	// If rampTime is 0 or less, we instantly snap to the target velocity
+    if (rampTime <= 0.0f) return target;
+
+	// Otherwise we're on a slippery surface and we gradually accelerate towards the target velocity
+    const float maxDelta = kWalkSpeed / rampTime * dt;
+    return v + Clamp(target - v, -maxDelta, maxDelta);
+}
+
 void LevelObjectDog::Update_Sliding(const float deltaTime)
 {
     // Since we're in control, the interactions are in our name
     _interactionCauseSlot = _slot;
     _interactionDepth = 0;
+
+	_groundFrictionScale = 0.0f;
 
     // Stop sliding if you're grounded but not on a slope
     if (_isGrounded && _surfaceTypeStandingOn != SurfaceType::SlopedLeftGround && _surfaceTypeStandingOn != SurfaceType::SlopedRightGround) { _state = DogState::Default; return; }
@@ -170,6 +181,9 @@ void LevelObjectDog::Update_InTerrain(const float deltaTime)
     _jumpTimer = 0.0f;
     _canDoBarkJump = true;
     _isGrounded = false;
+
+    // Reset ground friction scale to default
+    _groundFrictionScale = 1.0f;
 
     // We might be stunned while in terrain
     _stunTimer = std::min(_stunTimer, kStunMaxTime);
@@ -234,11 +248,11 @@ void LevelObjectDog::Update_Stunned(const float deltaTime)
     _jumpTimer = 0.0f;
     _canDoBarkJump = false;
 
+    // Reset ground friction scale to default
+    _groundFrictionScale = 1.0f;
+
     _stunTimer = std::min(_stunTimer, kStunMaxTime);
     _stunTimer = std::max(0.0f, _stunTimer - deltaTime);
-
-    // Apply friction if grounded
-    if (_isGrounded) SetVelocityX(GetVelocityX() * powf(kGroundFriction, deltaTime));
 
     if (GetVelocityX() > 0.0f) _isFacingLeft = false;
     else if (GetVelocityX() < 0.0f) _isFacingLeft = true;

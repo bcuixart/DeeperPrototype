@@ -684,19 +684,20 @@ void PhysicsManager::ApplyGroundPhysics(const std::vector<LevelObject*>& objects
 	{
 		if (o->IsInTerrain() || !o->GetIsGrounded()) continue;
 
-		const float accel = o->GetSlopeAcceleration();
-		if (accel <= 0.0f) continue;
-
 		const SurfaceType surface = o->GetSurfaceTypeStandingOn();
-		
-		switch (surface)
+
+		const float accel = o->GetSlopeAcceleration();
+		if (accel > 0.0f)
 		{
-			case SurfaceType::FlatGround: break;
-			case SurfaceType::SlipperyGround: break;
-			case SurfaceType::SlopedRightGround: o->AddVelocityX(-accel * deltaTime); break;
-			case SurfaceType::SlopedLeftGround:  o->AddVelocityX(accel * deltaTime); break;
-			default: break;
+			if (surface == SurfaceType::SlopedRightGround) o->AddVelocityX(-accel * deltaTime);
+			else if (surface == SurfaceType::SlopedLeftGround) o->AddVelocityX(accel * deltaTime);
 		}
+
+		if (surfaceFrictionMap.find(surface) == surfaceFrictionMap.end()) continue;
+		const float groundFriction = surfaceFrictionMap.at(surface);
+
+		const float scale = o->GetGroundFrictionScale();
+		if (scale > 0.0f) o->SetVelocityX(o->GetVelocityX() * powf(groundFriction, scale * deltaTime));
 	}
 }
 

@@ -13,8 +13,6 @@
 
 class Level;
 
-enum class SurfaceType { None, FlatGround, SlipperyGround,SlopedLeftGround, SlopedRightGround, Count };
-
 #define SOLID_SIDE_NONE 0
 #define SOLID_SIDE_LEFT 1
 #define SOLID_SIDE_RIGHT 2
@@ -78,6 +76,7 @@ public:
 
 	virtual bool HasActualSlopedHitbox() const { return false; }
 
+	virtual float GetGroundFrictionScale() const { return 1.0f; }
 	virtual float GetSlopeAcceleration() const { return 0.0f; }
 
 	virtual void OnDug(LevelObject* digger) { }
