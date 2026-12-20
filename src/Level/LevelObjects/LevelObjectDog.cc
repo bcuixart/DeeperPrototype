@@ -85,26 +85,28 @@ void LevelObjectDog::Update_Default(const float deltaTime)
 
     const float v = GetVelocityX();
     const float target = kWalkSpeed * _inputAxisX;
-	// 0 means instant snap to full walk speed, more than 0 means gradual acceleration to full walk speed (slippery surfaces)
-    const float walkAcceleration = _isGrounded ? surfaceWalkAccelerationMap.at(_surfaceTypeStandingOn) : 0.0f;
 
-    bool steering = false;
+    float walkRampTime = 0.0f;
+    if (_isGrounded && surfaceWalkAccelerationMap.find(_surfaceTypeStandingOn) != surfaceWalkAccelerationMap.end()) walkRampTime = surfaceWalkAccelerationMap.at(_surfaceTypeStandingOn);
+
+    const bool slippery = walkRampTime > 0.0f;
+    const bool releasedThisTick = (_inputAxisX == 0.0f && _inputAxisXPrev != 0.0f);
+
     if (target != 0.0f)
     {
-		// If input is given, accelerate towards the target velocity only if
-		// the current velocity is in the same direction or if the current velocity is slower than the target velocity (to allow steering)
+        // Steering is only possible if our input would make us faster than the current momentum,
+        // or if we're slow enough to turn around
         const bool sameDir = (v == 0.0f) || ((v > 0.0f) == (target > 0.0f));
         const bool canSteer = sameDir ? fabsf(v) < fabsf(target) : fabsf(v) <= kWalkSpeed;
 
-        if (canSteer) { SetVelocityX(DefaultMoveVelocity(v, target, walkAcceleration, deltaTime)); steering = true; }
+        if (canSteer) { SetVelocityX(DefaultMoveVelocity(v, target, walkRampTime, deltaTime)); }
     }
-    else if (fabsf(v) <= kWalkSpeed)
+    else if (releasedThisTick && !slippery && fabsf(v) <= kWalkSpeed)
     {
-        // No input and slow: brake (instant on normal ground, gradual on ice)
-        SetVelocityX(DefaultMoveVelocity(v, 0.0f, walkAcceleration, deltaTime));
-        steering = true;
+        // Letting go of the walk input stops us dead, but only at walking speed or slower and on grippy surfaces.
+        // In any other case (faster than walking, or on ice) it's friction that stops us.
+        SetVelocityX(0.0f);
     }
-    _groundFrictionScale = steering ? 0.0f : 1.0f;
 
     // Dig mechanic
     if (_inputDig && !_inputDigPrev) 
@@ -132,8 +134,6 @@ void LevelObjectDog::Update_Sliding(const float deltaTime)
     // Since we're in control, the interactions are in our name
     _interactionCauseSlot = _slot;
     _interactionDepth = 0;
-
-	_groundFrictionScale = 0.0f;
 
     // Stop sliding if you're grounded but not on a slope
     if (_isGrounded && _surfaceTypeStandingOn != SurfaceType::SlopedLeftGround && _surfaceTypeStandingOn != SurfaceType::SlopedRightGround) { _state = DogState::Default; return; }
@@ -181,9 +181,6 @@ void LevelObjectDog::Update_InTerrain(const float deltaTime)
     _jumpTimer = 0.0f;
     _canDoBarkJump = true;
     _isGrounded = false;
-
-    // Reset ground friction scale to default
-    _groundFrictionScale = 1.0f;
 
     // We might be stunned while in terrain
     _stunTimer = std::min(_stunTimer, kStunMaxTime);
@@ -247,9 +244,6 @@ void LevelObjectDog::Update_Stunned(const float deltaTime)
     _isJumping = false;
     _jumpTimer = 0.0f;
     _canDoBarkJump = false;
-
-    // Reset ground friction scale to default
-    _groundFrictionScale = 1.0f;
 
     _stunTimer = std::min(_stunTimer, kStunMaxTime);
     _stunTimer = std::max(0.0f, _stunTimer - deltaTime);

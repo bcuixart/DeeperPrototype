@@ -697,7 +697,11 @@ void PhysicsManager::ApplyGroundPhysics(const std::vector<LevelObject*>& objects
 		const float groundFriction = surfaceFrictionMap.at(surface);
 
 		const float scale = o->GetGroundFrictionScale();
-		if (scale > 0.0f) o->SetVelocityX(o->GetVelocityX() * powf(groundFriction, scale * deltaTime));
+		if (scale > 0.0f) 
+		{
+			o->SetVelocityX(o->GetVelocityX() * powf(groundFriction, scale * deltaTime));
+			if (fabsf(o->GetVelocityX()) < 0.05f) o->SetVelocityX(0.0f);
+		}
 	}
 }
 

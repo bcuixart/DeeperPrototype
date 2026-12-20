@@ -27,10 +27,10 @@ enum class SurfaceType {
 
 const std::unordered_map<SurfaceType, float> surfaceFrictionMap = {
 	{ SurfaceType::None, 0.0f },
-	{ SurfaceType::FlatGround, 0.1f },
+	{ SurfaceType::FlatGround, 0.05f },
 	{ SurfaceType::SlipperyGround, 0.75f },
-	{ SurfaceType::SlopedLeftGround, 0.53f },
-	{ SurfaceType::SlopedRightGround, 0.53f }
+	{ SurfaceType::SlopedLeftGround, 0.05f },
+	{ SurfaceType::SlopedRightGround, 0.05f }
 };
 
 const std::unordered_map<SurfaceType, float> surfaceWalkAccelerationMap = {

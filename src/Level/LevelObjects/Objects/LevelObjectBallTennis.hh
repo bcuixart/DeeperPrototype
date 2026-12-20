@@ -41,7 +41,7 @@ private:
     static constexpr float kHeight = 0.5f;
 
     static constexpr float kBounciness = 0.75f;
-    static constexpr float kSlideAcceleration = 20.0f;
+    static constexpr float kSlideAcceleration = 30.0f;
 
     static constexpr float kInteractionVelocity = 10.0f;
     static constexpr float kInteractionStopVelocityX = 0.05f;
