@@ -140,7 +140,7 @@ void Level::ClearLevel()
     ComputeLevelBounds();
 }
 
-bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
+bool Level::BuildLevelFromStream(uint8_t* stream, size_t streamSize)
 {
     SerdeLevel level;
 
@@ -226,7 +226,7 @@ bool Level::BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize)
     return true;
 }
 
-uint8_t* Level::WriteLevelToStreamAmat(char* name, uint64_t& count) const
+uint8_t* Level::WriteLevelToStream(char* name, uint64_t& count) const
 {
 	if (!name || strlen(name) == 0) return NULL;
     if (strlen(name) > MAX_BYTES_IN_LEVELNAME) return NULL;
@@ -310,6 +310,7 @@ bool Level::PlaceObjectById(uint8_t id, int x, int y)
         case kIdGround: AddTile(id, std::make_unique<LevelObjectTileGround>(pos), x, y); break;
         case kIdSlope:  AddTile(id, std::make_unique<LevelObjectTileSlope>(pos), x, y);  break;
         case kIdDirt:   AddTile(id, std::make_unique<LevelObjectTileDirt>(pos), x, y);   break;
+        case kIdIce:    AddTile(id, std::make_unique<LevelObjectTileIce>(pos), x, y);    break;
         case kIdBridge: AddTile(id, std::make_unique<LevelObjectTileBridge>(pos), x, y); break;
         case kIdSand:
             _breakableTiles.push_back(AddTile(id, std::make_unique<LevelObjectTileSand>(pos, this), x, y));
@@ -741,6 +742,7 @@ void Level::UpdateTileAutotile(int x, int y)
         }
         case LevelObjectTileType::Sand:
         case LevelObjectTileType::Dirt:
+        case LevelObjectTileType::Ice:
         {
             uint16_t normalized = NormalizeFullMask(ComputeFullMask(x, y));
 
@@ -1022,6 +1024,10 @@ bool Level::IsTileSame(int x, int y, LevelObjectTileType type) const
         case LevelObjectTileType::Dirt:
         {
             return _levelTiles[y][x]->GetTileType() == type;  
+        }
+        case LevelObjectTileType::Ice:
+        {
+            return _levelTiles[y][x]->GetTileType() == type;
         }
         case LevelObjectTileType::Bridge:
         {

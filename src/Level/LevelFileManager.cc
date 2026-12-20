@@ -49,6 +49,7 @@ bool WriteLevelStreamToFile(const std::string& fileName, const uint8_t* data, si
     if (fwrite(data, sizeof(uint8_t), size, fd_write) != size) 
     {
         printf("Error writing to file: %s\n", fileName.c_str());
+        fclose(fd_write);
         return false;
     }
 

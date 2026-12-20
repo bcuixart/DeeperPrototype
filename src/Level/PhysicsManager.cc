@@ -41,9 +41,9 @@ void PhysicsManager::Update(const float deltaTime)
 	CheckOverlaps(_entityObjects, _triggerObjects);
 	CheckOverlaps(_dynamicObjects, _triggerObjects);
 
-	// Apply slope acceleration to objects on slopes
-	ApplySlopeAccelerations(_entityObjects, deltaTime);
-	ApplySlopeAccelerations(_dynamicObjects, deltaTime);
+	// Apply ground physics to objects on the ground (Slope acceleration, friction, etc.)
+	ApplyGroundPhysics(_entityObjects, deltaTime);
+	ApplyGroundPhysics(_dynamicObjects, deltaTime);
 }
 
 void PhysicsManager::ApplyGravity(const std::vector<LevelObject*>& objects, const float deltaTime)
@@ -678,7 +678,7 @@ void PhysicsManager::CheckOverlapsSelf(const std::vector<LevelObject*>& list)
 	}
 }
 
-void PhysicsManager::ApplySlopeAccelerations(const std::vector<LevelObject*>& objects, const float deltaTime)
+void PhysicsManager::ApplyGroundPhysics(const std::vector<LevelObject*>& objects, const float deltaTime)
 {
 	for (LevelObject* o : objects)
 	{
@@ -689,8 +689,14 @@ void PhysicsManager::ApplySlopeAccelerations(const std::vector<LevelObject*>& ob
 
 		const SurfaceType surface = o->GetSurfaceTypeStandingOn();
 		
-		if (surface == SurfaceType::SlopedRightGround) { o->AddVelocityX(-accel * deltaTime); }
-		else if (surface == SurfaceType::SlopedLeftGround) { o->AddVelocityX(accel * deltaTime); }	
+		switch (surface)
+		{
+			case SurfaceType::FlatGround: break;
+			case SurfaceType::SlipperyGround: break;
+			case SurfaceType::SlopedRightGround: o->AddVelocityX(-accel * deltaTime); break;
+			case SurfaceType::SlopedLeftGround:  o->AddVelocityX(accel * deltaTime); break;
+			default: break;
+		}
 	}
 }
 

@@ -68,7 +68,7 @@ private:
     void CheckOverlaps(const std::vector<LevelObject*>& listA, const std::vector<LevelObject*>& listB);
     void CheckOverlapsSelf(const std::vector<LevelObject*>& list);
 
-    void ApplySlopeAccelerations(const std::vector<LevelObject*>& objects, const float deltaTime);
+    void ApplyGroundPhysics(const std::vector<LevelObject*>& objects, const float deltaTime);
 
     bool CanObjectBeDug(LevelObject* object, const Vector2& position, LevelObject* digger) const;
     bool CanSlopedObjectBeDug(LevelObject* object, const Vector2& position) const;

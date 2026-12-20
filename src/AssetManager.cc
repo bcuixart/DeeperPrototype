@@ -27,6 +27,7 @@ void AssetManager::LoadTextures()
 	_textures[(size_t)TextureId::TilesetGround] = LoadTexture("assets/sprites/tilesets/Tileset_Grass.png");
 	_textures[(size_t)TextureId::TilesetSand] = LoadTexture("assets/sprites/tilesets/Tileset_Sand.png");
 	_textures[(size_t)TextureId::TilesetDirt] = LoadTexture("assets/sprites/tilesets/Tileset_Dirt.png");
+	_textures[(size_t)TextureId::TilesetIce] = LoadTexture("assets/sprites/tilesets/Tileset_Ice.png");
 	_textures[(size_t)TextureId::TilesetBridge] = LoadTexture("assets/sprites/tilesets/Tileset_Bridge.png");
 	_textures[(size_t)TextureId::BallTennis] = LoadTexture("assets/sprites/objects/Object_Ball_Tennis.png");
 	_textures[(size_t)TextureId::Hydrant001] = LoadTexture("assets/sprites/objects/Object_Hydrant001.png");

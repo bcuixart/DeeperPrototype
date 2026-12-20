@@ -74,7 +74,7 @@ bool LevelManager::LoadLevelFromFile(const std::string& fileName, const LevelPla
 
 bool LevelManager::LoadLevelFromStream(uint8_t* data, size_t size, const LevelPlayers& players, uint32_t seed)
 {
-    if (!_level.BuildLevelFromStreamAmat(data, size))
+    if (!_level.BuildLevelFromStream(data, size))
     {
         printf("Error building level from stream\n");
         return false;

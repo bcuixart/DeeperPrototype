@@ -84,7 +84,7 @@ void EditorManager::RenderEditorUI(const float deltaTime)
 	if (GuiButton(Rectangle{ sw - 77.0f, sh - 97.0f, 67.0f, 67.0f }, "Save Level"))
 	{
 		_fileNameEditMode = false;
-		SaveLevelToFileAmat(_fileName);
+		SaveLevelToFile(_fileName);
 
         return;
 	}
@@ -92,7 +92,7 @@ void EditorManager::RenderEditorUI(const float deltaTime)
     if (GuiButton(Rectangle{ sw - 157.0f, sh - 97.0f, 67.0f, 67.0f }, "Load Level"))
     {
         _fileNameEditMode = false;
-        LoadLevelFromFileAmat(_fileName);
+        LoadLevelFromFile(_fileName);
 
         return;
     }
@@ -105,10 +105,10 @@ void EditorManager::LoadEmptyLevel()
 	_cam = _level.FitCameraToBounds(1.0f, 16.0f, 9.0f);
 }
 
-bool EditorManager::SaveLevelToFileAmat(const std::string& fileName)
+bool EditorManager::SaveLevelToFile(const std::string& fileName)
 {
     size_t size = 0;
-    uint8_t* levelStream = _level.WriteLevelToStreamAmat(_fileName, size);
+    uint8_t* levelStream = _level.WriteLevelToStream(_fileName, size);
     if (!levelStream || size <= 0)
     {
         printf("Error serializing level to stream\n");
@@ -127,7 +127,7 @@ bool EditorManager::SaveLevelToFileAmat(const std::string& fileName)
     return true;
 }
 
-bool EditorManager::LoadLevelFromFileAmat(const std::string& fileName)
+bool EditorManager::LoadLevelFromFile(const std::string& fileName)
 {
 	_level.ClearLevel();
 
@@ -140,7 +140,7 @@ bool EditorManager::LoadLevelFromFileAmat(const std::string& fileName)
         return false;
     }
 
-    if (!_level.BuildLevelFromStreamAmat(levelStream, size))
+    if (!_level.BuildLevelFromStream(levelStream, size))
     {
         printf("Error building level from stream: %s\n", _fileName);
 		free(levelStream);

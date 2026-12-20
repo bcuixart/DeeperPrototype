@@ -16,6 +16,7 @@ enum class TextureId
     TilesetGround,
     TilesetSand,
     TilesetDirt,
+    TilesetIce,
     TilesetBridge,
     BallTennis,
     Hydrant001,

@@ -16,6 +16,7 @@
 #include "LevelObjects/Tiles/LevelObjectTileSand.hh"
 #include "LevelObjects/Tiles/LevelObjectTileDirt.hh"
 #include "LevelObjects/Tiles/LevelObjectTileSlope.hh"
+#include "LevelObjects/Tiles/LevelObjectTileIce.hh"
 #include "LevelObjects/Tiles/LevelObjectTileBridge.hh"
 #include "LevelObjects/Objects/LevelObjectBallTennis.hh"
 #include "LevelObjects/Objects/LevelObjectHydrant001.hh"
@@ -30,6 +31,7 @@ constexpr uint8_t kIdGround = 'G';
 constexpr uint8_t kIdSlope = 's';
 constexpr uint8_t kIdSand = 'S';
 constexpr uint8_t kIdDirt = 'd';
+constexpr uint8_t kIdIce = 'i';
 constexpr uint8_t kIdBridge = 'B';
 constexpr uint8_t kIdTennisBall = 't';
 constexpr uint8_t kIdHydrant = 'h';
@@ -38,7 +40,7 @@ constexpr uint8_t kIdDogHouse = 'D';
 constexpr uint8_t kIdUmbrellaTall = 'U';
 constexpr uint8_t kBone = 'o';
 
-const std::vector<uint8_t> kLevelObjectEditorOrder = { kIdGround, kIdSlope, kIdSand, kIdDirt, kIdBridge, kIdTennisBall, kIdHydrant, kIdBench, kIdDogHouse, kIdUmbrellaTall, kBone };
+const std::vector<uint8_t> kLevelObjectEditorOrder = { kIdGround, kIdSlope, kIdSand, kIdDirt, kIdIce, kIdBridge, kIdTennisBall, kIdHydrant, kIdBench, kIdDogHouse, kIdUmbrellaTall, kBone };
 
 struct LevelObjectProperties
 {
@@ -54,6 +56,7 @@ const std::unordered_map<uint8_t, LevelObjectProperties> levelObjectsList =
 	{kIdSlope,			{LevelObjectCategory::Tile,				{0, 0, 1, 1},					true}},					// Slope
 	{kIdSand,			{LevelObjectCategory::Tile,				{0, 0, 1, 1},					true}},					// Sand
 	{kIdDirt,			{LevelObjectCategory::Tile,				{0, 0, 1, 1},					true}},					// Dirt
+	{kIdIce,			{LevelObjectCategory::Tile,				{0, 0, 1, 1},					true}},					// Ice
 	{kIdBridge,			{LevelObjectCategory::Tile,				{0, 0, 1, 1},					true}},					// Bridge
 	{kIdTennisBall,		{LevelObjectCategory::Mobile,			{0.25f, 0.25f, 0.5f, 0.5f},		false}},				// Tennis Ball
 	{kIdHydrant,		{LevelObjectCategory::Interactable,		{0, -0.5f, 1, 1.5f},			false}},				// Hydrant

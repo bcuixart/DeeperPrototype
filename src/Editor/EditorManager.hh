@@ -19,7 +19,7 @@ public:
 
 	void LoadEmptyLevel();
 
-	uint8_t* GetLevelDataToPlaytest(size_t& streamSize) const { return _level.WriteLevelToStreamAmat(EDITOR_PLAYTEST_LEVEL_NAME, streamSize); };
+	uint8_t* GetLevelDataToPlaytest(size_t& streamSize) const { return _level.WriteLevelToStream(EDITOR_PLAYTEST_LEVEL_NAME, streamSize); };
 
 	bool CanEnterPlaytest() const { return _level.CanEnterPlaytest(); }
 
@@ -28,8 +28,8 @@ protected:
 private:
 	void RenderEditorUI(const float deltaTime);
 
-	bool SaveLevelToFileAmat(const std::string& fileName);
-	bool LoadLevelFromFileAmat(const std::string& fileName);
+	bool SaveLevelToFile(const std::string& fileName);
+	bool LoadLevelFromFile(const std::string& fileName);
 
 	void HandleAddingObjects();
 	void HandleRemovingObjects();

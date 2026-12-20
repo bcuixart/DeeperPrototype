@@ -41,8 +41,8 @@ public:
 
 	void ClearLevel();
 
-	bool BuildLevelFromStreamAmat(uint8_t* stream, size_t streamSize);
-	uint8_t* WriteLevelToStreamAmat(char* name, uint64_t& count) const;
+	bool BuildLevelFromStream(uint8_t* stream, size_t streamSize);
+	uint8_t* WriteLevelToStream(char* name, uint64_t& count) const;
 
 	void SetBackground(LevelBackgroundType backgroundType);
 
