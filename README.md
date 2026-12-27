@@ -17,7 +17,7 @@ It will also feature online multiplayer, or the best approximation thereof.
 - [ ] Physics improvements.
 - [ ] Add water physics and visuals.
 - [ ] Networking improvements.
-- [ ] Proper level saving and loading.
+- [X] Proper level saving and loading.
 - [ ] Sound effects.
 - [ ] Particles.
 
