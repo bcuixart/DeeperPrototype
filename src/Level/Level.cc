@@ -4,7 +4,7 @@
 Level::Level(LevelManager* levelManager)
     : _levelManager(levelManager), _physicsManager(this)
 {
-
+	_water = new LevelObjectWater({ 0.0f, 0.0f }, (float)kMaxLevelWidth, (float)kMaxLevelHeight);
 }
 
 Level::~Level()
@@ -15,6 +15,7 @@ Level::~Level()
 void Level::Update(const float deltaTime)
 {
     for (auto& object : _levelObjects) object->Update(deltaTime);
+	if (_hasWater) _water->Update(deltaTime);
 
     _physicsManager.Update(deltaTime);
 
@@ -42,6 +43,8 @@ void Level::RenderObjects(const float deltaTime) const
     }
 
     for (auto& object : _levelObjects) object->Render(deltaTime);
+
+	if (_hasWater) _water->Render(deltaTime);
 }
 
 void Level::RenderBounds(const float deltaTime) const
@@ -132,6 +135,8 @@ void Level::ClearLevel()
     _breakableTiles.clear();
     _grabbables.clear();
     _physicsManager = PhysicsManager(this);
+	_hasWater = false;
+	_waterLevel = 255;
     _objectPlacements.clear();
     _tileIds = {};
 
@@ -175,6 +180,9 @@ bool Level::BuildLevelFromStream(uint8_t* stream, size_t streamSize)
         return false;
     }
     SetBackground((LevelBackgroundType)level.background);
+
+    if (level.water_level < kMaxLevelHeight) { SetWaterLevel(level.water_level); SetHasWater(true); }
+	else { SetHasWater(false); }
 
     uint8_t startX = level.start_tile_x;
     uint8_t startY = level.start_tile_y;
@@ -261,7 +269,7 @@ uint8_t* Level::WriteLevelToStream(char* name, uint64_t& count) const
         .name_length = strlen(name),
         .goal = 0,
         .background = (uint8_t)_backgroundTypeIndex,
-        .water_level = 0,
+        .water_level = (_hasWater) ? _waterLevel : (uint8_t)255,
         .modification_date = 1794063605,
         .tiles_kind = tiles_kind,
         .tiles_variant = NULL,
@@ -292,6 +300,25 @@ void Level::SetBackground(LevelBackgroundType backgroundType)
     }
 
     _backgroundTypeIndex = backgroundType;
+}
+
+void Level::SetHasWater(bool hasWater)
+{
+	_hasWater = hasWater;
+
+	if (!hasWater) _waterLevel = 255;
+}
+
+void Level::SetWaterLevel(uint8_t waterLevel)
+{
+	if (waterLevel >= kMaxLevelHeight)
+	{
+		SetHasWater(false);
+		return;
+	}
+
+	_waterLevel = waterLevel;
+	_water->SetWaterLevel(waterLevel, (float)kMaxLevelWidth, (float)kMaxLevelHeight);
 }
 
 bool Level::PlaceObjectById(uint8_t id, int x, int y)

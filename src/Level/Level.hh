@@ -46,6 +46,10 @@ public:
 
 	void SetBackground(LevelBackgroundType backgroundType);
 
+	bool GetHasWater() const { return _hasWater; }
+	void SetHasWater(bool hasWater);
+	void SetWaterLevel(uint8_t waterLevel);
+
 	LevelObjectDog* SpawnDogInHouse(uint8_t houseIndex, uint8_t playerSlot, uint8_t dogType);
 
 	LevelObjectTest* SpawnTestObject(const Rectangle& bounds, const Vector2& vel, bool isEntity);
@@ -149,6 +153,10 @@ private:
 
 	std::unique_ptr<LevelBackground> _background;
 	LevelBackgroundType _backgroundTypeIndex = LevelBackgroundType::Park;
+
+	bool _hasWater = false;
+	uint8_t _waterLevel = 255;
+	LevelObjectWater* _water{nullptr};
 
 	LevelManager* _levelManager{nullptr};
 	PhysicsManager _physicsManager{nullptr};

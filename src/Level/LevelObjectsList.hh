@@ -24,6 +24,7 @@
 #include "LevelObjects/Objects/LevelObjectDogHouse.hh"
 #include "LevelObjects/Objects/LevelObjectUmbrellaTall.hh"
 #include "LevelObjects/Objects/LevelObjectBone.hh"
+#include "LevelObjects/Objects/LevelObjectWater.hh"
 
 enum class LevelObjectCategory : uint8_t { Tile, Interactable, Mobile, Decoration };
 

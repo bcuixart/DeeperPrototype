@@ -23,6 +23,7 @@ void EditorManager::Update(const float deltaTime)
     if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) _cam.target.y -= kEditorCamMoveSpeed / _cam.zoom * deltaTime;
     if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) _cam.target.y += kEditorCamMoveSpeed / _cam.zoom * deltaTime;
 
+    if (IsKeyPressed(KEY_C)) _cam = _level.FitCameraToBounds(1.0f, 16.0f, 9.0f);
     Vector2 mouseWheel = GetMouseWheelMoveV();
     _cam.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
     _cam.zoom = Clamp(_cam.zoom * powf(1.1f, mouseWheel.y), kEditorCamMinZoom, kEditorCamMaxZoom);
@@ -34,11 +35,20 @@ void EditorManager::Update(const float deltaTime)
     if (IsKeyPressed(KEY_Q)) _selectedObjectEditorOrderIndex = (_selectedObjectEditorOrderIndex + 1) % kLevelObjectEditorOrder.size();
     _selectedObjectId = kLevelObjectEditorOrder[_selectedObjectEditorOrderIndex];
 
-    if (IsKeyPressed(KEY_C)) _cam = _level.FitCameraToBounds(1.0f, 16.0f, 9.0f);
     if (IsKeyPressed(KEY_B)) 
     {
         _selectedBackgroundType = static_cast<LevelBackgroundType>((static_cast<int>(_selectedBackgroundType) + 1) % (int)LevelBackgroundType::Count);
         _level.SetBackground(_selectedBackgroundType);
+    }
+
+    if (IsKeyPressed(KEY_M))
+    {
+		if (_level.GetHasWater()) _level.SetHasWater(false);
+		else if (_mouseY >= 0 && _mouseY < kMaxLevelHeight)
+        { 
+            _level.SetHasWater(true); 
+            _level.SetWaterLevel((uint8_t)_mouseY); 
+        }
     }
 
     HandleAddingObjects();
