@@ -26,6 +26,9 @@ public:
     void RegisterObject(LevelObject* object);
     void UnregisterObject(LevelObject* object);
 
+	void SetHasWater(const bool hasWater) { _hasWater = hasWater; }
+	void RegisterWater(LevelObject* water) { _waterObject = water; }
+
     LevelObject* GetDugObjectAt(const Vector2& position, LevelObject* digger) const;
 
     bool IsTestObjectInValidPosition(const LevelObject* testObj) const;
@@ -42,6 +45,8 @@ public:
     static constexpr float kTerrainMoveMinVelocity = 1.0f;
 
     static constexpr float kGroundTolerance = 0.02f;
+
+	static constexpr float kFrictionStopVelocity = 0.05f;
 
     static constexpr float kMinTrampolineBounceVelocity = 5.0f;
 
@@ -76,6 +81,9 @@ private:
 
     void ApplyGroundPhysics(const std::vector<LevelObject*>& objects, const float deltaTime);
 
+    float GetObjectWaterSubmersion(const LevelObject* o) const;
+	void ApplyWaterPhysics(const std::vector<LevelObject*>& objects, const float deltaTime);
+
     bool CanObjectBeDug(LevelObject* object, const Vector2& position, LevelObject* digger) const;
     bool CanSlopedObjectBeDug(LevelObject* object, const Vector2& position) const;
 
@@ -93,6 +101,9 @@ private:
     std::vector<LevelObject*> _trampolineObjects;
     std::vector<LevelObject*> _forceFieldObjects;
     std::vector<LevelObject*> _triggerObjects;
+
+	bool _hasWater = false;
+	LevelObject* _waterObject{ nullptr };
 };
 
 #endif

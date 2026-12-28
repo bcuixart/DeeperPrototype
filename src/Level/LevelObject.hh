@@ -87,6 +87,9 @@ public:
 	void SetTerrainMoveTarget(int8_t tileX, int8_t tileY) { _terrainTargetTileX = tileX; _terrainTargetTileY = tileY; }
 	float GetTerrainDesiredMoveSpeed() const { return _terrainDesiredMoveSpeed; }
 
+	virtual float GetBuoyancy() const { return 2.0f; }
+	virtual float GetWaterDrag() const { return 0.5f; }
+
 	virtual uint8_t GetInteractionCauseSlot() const { return kInteractionNoCause; }
 	virtual uint8_t GetInteractionDepth() const { return 0; }
 	static uint8_t NextInteractionDepth(uint8_t d) { return d < 250 ? d + 1 : d; }

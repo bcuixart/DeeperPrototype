@@ -28,6 +28,13 @@ void PhysicsManager::Update(const float deltaTime)
 	ApplyForceFields(_entityObjects, deltaTime);
 	ApplyForceFields(_dynamicObjects, deltaTime);
 
+	// Check for collisions with water and set in-water state and depth
+	if (_hasWater && _waterObject)
+	{
+		ApplyWaterPhysics(_entityObjects, deltaTime);
+		ApplyWaterPhysics(_dynamicObjects, deltaTime);
+	}
+
 	// Move objects and resolve collisions
 	MoveAndResolveMovement(_entityObjects, deltaTime, false, false, true);
 	MoveAndResolveMovement(_dynamicObjects, deltaTime, true, true, false);
@@ -686,7 +693,9 @@ void PhysicsManager::ApplyGroundPhysics(const std::vector<LevelObject*>& objects
 
 		const SurfaceType surface = o->GetSurfaceTypeStandingOn();
 
-		const float accel = o->GetSlopeAcceleration();
+		const float s = GetObjectWaterSubmersion(o);
+		const float apparentWeight = std::max(0.0f, 1.0f - o->GetBuoyancy() * s);
+		const float accel = o->GetSlopeAcceleration() * apparentWeight;
 		if (accel > 0.0f)
 		{
 			if (surface == SurfaceType::SlopedRightGround) o->AddVelocityX(-accel * deltaTime);
@@ -700,8 +709,34 @@ void PhysicsManager::ApplyGroundPhysics(const std::vector<LevelObject*>& objects
 		if (scale > 0.0f) 
 		{
 			o->SetVelocityX(o->GetVelocityX() * powf(groundFriction, scale * deltaTime));
-			if (fabsf(o->GetVelocityX()) < 0.05f) o->SetVelocityX(0.0f);
+			if (fabsf(o->GetVelocityX()) < kFrictionStopVelocity) o->SetVelocityX(0.0f);
 		}
+	}
+}
+
+float PhysicsManager::GetObjectWaterSubmersion(const LevelObject* o) const
+{
+	if (!_hasWater || !_waterObject || o->IsInTerrain()) return 0.0f;
+	
+	const Rectangle b = o->GetBounds();
+	float waterLevelY = _waterObject->GetBounds().y;
+
+	return Clamp((b.y + b.height - waterLevelY) / b.height, 0.0f, 3.0f);
+}
+
+void PhysicsManager::ApplyWaterPhysics(const std::vector<LevelObject*>& objects, const float deltaTime)
+{
+	for (LevelObject* o : objects)
+	{
+		const float s = GetObjectWaterSubmersion(o);
+		if (s <= 0.0f) continue;
+
+		o->AddVelocityY(-kGravity * o->GetBuoyancy() * s * deltaTime);
+
+		const float drag = powf(o->GetWaterDrag(), std::min(s, 1.0f) * deltaTime);
+		o->SetVelocityX(o->GetVelocityX() * drag);
+		o->SetVelocityY(o->GetVelocityY() * drag);
+		if (fabsf(o->GetVelocityX()) < kFrictionStopVelocity) o->SetVelocityX(0.0f);
 	}
 }
 

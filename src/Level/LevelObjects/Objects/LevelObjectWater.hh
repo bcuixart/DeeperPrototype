@@ -15,7 +15,7 @@ public:
     HitboxType GetHitboxType() const override { return HitboxType::Trigger; }
 
 private:
-    
+	static constexpr float kWaterYOffset = 0.125f;
 };
 
 #endif

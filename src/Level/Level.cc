@@ -64,6 +64,8 @@ void Level::RenderBounds(const float deltaTime) const
     }
 
     for (auto& object : _levelObjects) object->RenderBounds(deltaTime, ORANGE);
+
+	if (_hasWater) _water->RenderBounds(deltaTime, PURPLE);
 }
 
 void Level::RenderEditorGrid(const float deltaTime) const
@@ -100,6 +102,8 @@ void Level::RenderEditorObjectBounds(const float deltaTime) const
     {
         DrawRectangleLinesEx(placement.editorBounds, 0.05f, BLUE);
     }
+
+	if (_hasWater) _water->RenderBounds(deltaTime, PURPLE);
 }
 
 void Level::RenderEditorDraggingPreview(const float deltaTime, uint8_t objectId, int x, int y) const
@@ -181,8 +185,15 @@ bool Level::BuildLevelFromStream(uint8_t* stream, size_t streamSize)
     }
     SetBackground((LevelBackgroundType)level.background);
 
-    if (level.water_level < kMaxLevelHeight) { SetWaterLevel(level.water_level); SetHasWater(true); }
-	else { SetHasWater(false); }
+    if (level.water_level < kMaxLevelHeight) 
+    { 
+        SetWaterLevel(level.water_level); 
+        SetHasWater(true); 
+
+		_physicsManager.SetHasWater(true);
+		_physicsManager.RegisterWater(_water);
+    }
+	else { SetHasWater(false); _physicsManager.SetHasWater(false); }
 
     uint8_t startX = level.start_tile_x;
     uint8_t startY = level.start_tile_y;

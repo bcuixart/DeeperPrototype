@@ -18,7 +18,7 @@ void LevelObjectWater::Render(const float deltaTime) const
 void LevelObjectWater::SetWaterLevel(uint8_t waterLevel, float levelMaxWidth, float levelMaxHeight)
 {
 	_bounds.x = 0.0f;
-	_bounds.y = (float)waterLevel;
+	_bounds.y = (float)waterLevel + kWaterYOffset;
 	_bounds.width = levelMaxWidth;
-	_bounds.height = levelMaxHeight * 2.0f - (float)waterLevel;
+	_bounds.height = levelMaxHeight * 2.0f - _bounds.y;
 }
