@@ -15,7 +15,8 @@ It will also feature online multiplayer, or the best approximation thereof.
 - [X] Add dog trampoline bouncing mechanic.
 - [X] Add terrain digging mechanic.
 - [ ] Physics improvements.
-- [ ] Add water physics and visuals.
+- [X] Add water physics
+- [ ] Add water visuals.
 - [ ] Networking improvements.
 - [X] Proper level saving and loading.
 - [ ] Sound effects.
@@ -32,7 +33,7 @@ It will also feature online multiplayer, or the best approximation thereof.
 - [ ] Decide if a stunned dog that is stunned by another dog can change its interaction cause and depth.
 - [X] Specialize interaction velocity.
 - [X] Separate interaction velocity in X and Y components.
-- [ ] Improve force field feel.
+- [ ] Improve trampoline feel.
 - [X] Make the dog an interaction agent.
 - [ ] Add in-terrain physics interactions.
 - [ ] Entities must detect partial semisolids when exiting terrain.

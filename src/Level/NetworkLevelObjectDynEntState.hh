@@ -17,7 +17,7 @@ struct NetworkLevelObjectDynEntState
     uint8_t terrainTargetTileX = 0;
     uint8_t terrainTargetTileY = 0;
     float t0 = 0, t1 = 0, t2 = 0, t3 = 0;
-    float t4 = 0, t5 = 0, t6 = 0;
+	float t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 };
 
 inline void WriteBody(ByteWriter& w, const NetworkLevelObjectDynEntState& s) 
@@ -26,7 +26,7 @@ inline void WriteBody(ByteWriter& w, const NetworkLevelObjectDynEntState& s)
     w.U8(s.mode); w.U8(s.flags); w.U8(s.flags2); w.U8(s.aux); w.U8(s.interactionCause); w.U8(s.interactionDepth);
     w.S8(s.terrainTargetTileX); w.S8(s.terrainTargetTileY);
     w.F32(s.t0); w.F32(s.t1); w.F32(s.t2); w.F32(s.t3);
-    w.F32(s.t4); w.F32(s.t5); w.F32(s.t6);
+	w.F32(s.t4); w.F32(s.t5); w.F32(s.t6); w.F32(s.t7);
 }
 
 inline void ReadBody(ByteReader& r, NetworkLevelObjectDynEntState& s) 
@@ -35,7 +35,7 @@ inline void ReadBody(ByteReader& r, NetworkLevelObjectDynEntState& s)
     s.mode = r.U8(); s.flags = r.U8(); s.flags2 = r.U8(); s.aux = r.U8(); s.interactionCause = r.U8(); s.interactionDepth = r.U8();
     s.terrainTargetTileX = r.S8(); s.terrainTargetTileY = r.S8();
     s.t0 = r.F32(); s.t1 = r.F32(); s.t2 = r.F32(); s.t3 = r.F32();
-    s.t4 = r.F32(); s.t5 = r.F32(); s.t6 = r.F32();
+	s.t4 = r.F32(); s.t5 = r.F32(); s.t6 = r.F32(); s.t7 = r.F32();
 }
 
 #endif

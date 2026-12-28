@@ -29,6 +29,8 @@ public:
 	void SetHasWater(const bool hasWater) { _hasWater = hasWater; }
 	void RegisterWater(LevelObject* water) { _waterObject = water; }
 
+    float GetObjectWaterSubmersion(const LevelObject* o) const;
+
     LevelObject* GetDugObjectAt(const Vector2& position, LevelObject* digger) const;
 
     bool IsTestObjectInValidPosition(const LevelObject* testObj) const;
@@ -81,7 +83,6 @@ private:
 
     void ApplyGroundPhysics(const std::vector<LevelObject*>& objects, const float deltaTime);
 
-    float GetObjectWaterSubmersion(const LevelObject* o) const;
 	void ApplyWaterPhysics(const std::vector<LevelObject*>& objects, const float deltaTime);
 
     bool CanObjectBeDug(LevelObject* object, const Vector2& position, LevelObject* digger) const;

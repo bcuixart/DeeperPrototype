@@ -50,6 +50,8 @@ public:
 	void SetHasWater(bool hasWater);
 	void SetWaterLevel(uint8_t waterLevel);
 
+	float GetObjectWaterSubmersion(const LevelObject* object) const;
+
 	LevelObjectDog* SpawnDogInHouse(uint8_t houseIndex, uint8_t playerSlot, uint8_t dogType);
 
 	LevelObjectTest* SpawnTestObject(const Rectangle& bounds, const Vector2& vel, bool isEntity);

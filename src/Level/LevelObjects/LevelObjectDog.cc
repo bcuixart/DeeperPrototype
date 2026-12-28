@@ -9,11 +9,16 @@ LevelObjectDog::LevelObjectDog(const Vector2& position, Level* level)
 
 void LevelObjectDog::Update(const float deltaTime) 
 {
-    _coyoteTimer = _isGrounded ? kCoyoteTime : std::max(0.0f, _coyoteTimer - deltaTime);
+	_waterSubmersionThisFrame = _level->GetObjectWaterSubmersion(this);
+    const bool nearSurface = _waterSubmersionThisFrame > 0.0f && _waterSubmersionThisFrame < 0.9f;
+    _isDiving = false;
+
+    _coyoteTimer = ((_isGrounded && _waterSubmersionThisFrame <= 0.0f) || nearSurface) ? kCoyoteTime : std::max(0.0f, _coyoteTimer - deltaTime);
     const bool jumpPressedThisFrame = _inputJump && !_inputJumpPrev;
     _jumpInputBufferTimer = jumpPressedThisFrame ? kJumpInputBufferTime : std::max(0.0f, _jumpInputBufferTimer - deltaTime);
     _barkCooldownTimer = std::max(0.0f, _barkCooldownTimer - deltaTime);
-    if (_isGrounded) _canDoBarkJump = true;
+    _digCooldownTimer = std::max(0.0f, _digCooldownTimer - deltaTime);
+    if (_isGrounded || nearSurface) _canDoBarkJump = true;
 
     switch (_state)
     {
@@ -49,8 +54,29 @@ void LevelObjectDog::Update_Default(const float deltaTime)
     _interactionCauseSlot = _slot;
     _interactionDepth = 0;
 
+    const bool submerged = _waterSubmersionThisFrame > 0.0f;
+
+    // Dig mechanic
+	bool digging = false;
+    if (_inputDig && !_isJumping && (submerged || fabsf(GetVelocityX()) <= kWalkSpeed))
+    {
+		digging = true;
+        if (_waterSubmersionThisFrame > 0.0f)
+        {
+            _isDiving = true;
+            AddVelocityY(kDiveAccel * deltaTime);
+        }
+        else if (_isGrounded && _digCooldownTimer <= 0.0f)
+        {
+            _level->DigAt(this, { _bounds.x + kDigHorizontalOffset, _bounds.y + _bounds.height },
+                { _bounds.x + _bounds.width - kDigHorizontalOffset, _bounds.y + _bounds.height });
+
+            _digCooldownTimer = kDigCooldownTime;
+        }
+    }
+
     // Coyote time accounts for grounded check, input buffer accounts for input
-    if (_coyoteTimer > 0.0f && _jumpInputBufferTimer > 0.0f && !_isJumping)
+    if (_coyoteTimer > 0.0f && _jumpInputBufferTimer > 0.0f && !_isJumping && !digging)
     {
         StartJump();
     }
@@ -58,7 +84,7 @@ void LevelObjectDog::Update_Default(const float deltaTime)
     {
         _jumpTimer -= deltaTime;
         
-        // Stop jump if button is released, timer is over, or bumped into ceiling
+        // Stop jump if button is released, timer is over, digging or bumped into ceiling
         if (GetVelocityY() >= 0.0f) _isJumping = false;
         else if (!_inputJump || _jumpTimer <= 0.0f)
         {
@@ -71,7 +97,7 @@ void LevelObjectDog::Update_Default(const float deltaTime)
     // Bark and bark jump mechanic
     if (_inputBark && !_inputBarkPrev && _barkCooldownTimer <= 0.0f)
     {
-        if (_canDoBarkJump)
+        if (_canDoBarkJump && !digging)
         {
             DoBarkJump();
         }
@@ -87,15 +113,22 @@ void LevelObjectDog::Update_Default(const float deltaTime)
     const float target = kWalkSpeed * _inputAxisX;
 
     float walkRampTime = 0.0f;
-    if (_isGrounded && surfaceWalkAccelerationMap.find(_surfaceTypeStandingOn) != surfaceWalkAccelerationMap.end()) walkRampTime = surfaceWalkAccelerationMap.at(_surfaceTypeStandingOn);
+    if (_isGrounded && !submerged && surfaceWalkAccelerationMap.find(_surfaceTypeStandingOn) != surfaceWalkAccelerationMap.end())
+        walkRampTime = surfaceWalkAccelerationMap.at(_surfaceTypeStandingOn);
 
     const bool slippery = walkRampTime > 0.0f;
     const bool releasedThisTick = (_inputAxisX == 0.0f && _inputAxisXPrev != 0.0f);
 
-    if (target != 0.0f)
+    if (digging && !submerged)
+    {
+        // Digging overrides walking: grippy ground stops us dead, ice/air leave it to friction/momentum
+        if (_isGrounded && !slippery) SetVelocityX(0.0f);
+    }
+    else if (target != 0.0f)
     {
         // Steering is only possible if our input would make us faster than the current momentum,
         // or if we're slow enough to turn around
+		// And if we're digging, we don't want to steer at all, since the dog should dig straight down.
         const bool sameDir = (v == 0.0f) || ((v > 0.0f) == (target > 0.0f));
         const bool canSteer = sameDir ? fabsf(v) < fabsf(target) : fabsf(v) <= kWalkSpeed;
 
@@ -106,16 +139,6 @@ void LevelObjectDog::Update_Default(const float deltaTime)
         // Letting go of the walk input stops us dead, but only at walking speed or slower and on grippy surfaces.
         // In any other case (faster than walking, or on ice) it's friction that stops us.
         SetVelocityX(0.0f);
-    }
-
-    // Dig mechanic
-    if (_inputDig && !_inputDigPrev) 
-    {
-        if (_isGrounded)
-        {
-            _level->DigAt(this, { _bounds.x + kDigHorizontalOffset, _bounds.y + _bounds.height }, 
-                                { _bounds.x + _bounds.width - kDigHorizontalOffset, _bounds.y + _bounds.height });
-        }
     }
 }
 
@@ -134,6 +157,9 @@ void LevelObjectDog::Update_Sliding(const float deltaTime)
     // Since we're in control, the interactions are in our name
     _interactionCauseSlot = _slot;
     _interactionDepth = 0;
+
+	// Stop sliding if we're in water
+	if (_waterSubmersionThisFrame > 0.0f) { _state = DogState::Default; return; }
 
     // Stop sliding if you're grounded but not on a slope
     if (_isGrounded && _surfaceTypeStandingOn != SurfaceType::SlopedLeftGround && _surfaceTypeStandingOn != SurfaceType::SlopedRightGround) { _state = DogState::Default; return; }
@@ -251,10 +277,8 @@ void LevelObjectDog::Update_Stunned(const float deltaTime)
     if (GetVelocityX() > 0.0f) _isFacingLeft = false;
     else if (GetVelocityX() < 0.0f) _isFacingLeft = true;
 
-    //printf("Dog stunned, timer: %f, grounded: %d, velocityX: %f\n", _stunTimer, _isGrounded, GetVelocityX());
-
-    // Return to default state when stunned time is over, landed and moving at walk speed or less
-    if (fabsf(GetVelocityX()) <= kWalkSpeed && _stunTimer <= 0.0f && _isGrounded) { _state = DogState::Default; return; }
+    // Return to default state when stunned time is over, landed (or in water) and moving at walk speed or less
+    if (fabsf(GetVelocityX()) <= kWalkSpeed && _stunTimer <= 0.0f && (_isGrounded || _waterSubmersionThisFrame > 0.0f)) { _state = DogState::Default; return; }
 }
 
 void LevelObjectDog::StartJump()
@@ -343,6 +367,7 @@ void LevelObjectDog::ReceiveInput(uint8_t input)
 
 void LevelObjectDog::DropThroughSemisolid(const Rectangle& semisolidBounds)
 {
+	if (_waterSubmersionThisFrame > 0.0f) return;
     if (_state != DogState::Default) return;
     if (!_isGrounded) return;
 
@@ -352,6 +377,7 @@ void LevelObjectDog::DropThroughSemisolid(const Rectangle& semisolidBounds)
 
 void LevelObjectDog::StartSliding()
 {
+    if (_waterSubmersionThisFrame > 0.0f) return;
     if (_state != DogState::Default) return;
     if (!_isGrounded || (_surfaceTypeStandingOn != SurfaceType::SlopedLeftGround && _surfaceTypeStandingOn != SurfaceType::SlopedRightGround)) return;
 
@@ -456,7 +482,7 @@ bool LevelObjectDog::NetGet(NetworkLevelObjectDynEntState& s) const
     s.vx = _velocity.x; s.vy = _velocity.y;
     s.mode = static_cast<uint8_t>(_state);
     s.flags = (_isJumping ? 1 : 0) | (true ? 2 : 0) | (_isFacingLeft ? 4 : 0)
-        | (_inputJumpPrev ? 8 : 0) | (_inputDigPrev ? 16 : 0) | (_inputBarkPrev ? 32 : 0)
+        | (_inputJumpPrev ? 8 : 0) | (true ? 16 : 0) | (_inputBarkPrev ? 32 : 0)
         | (_isGrounded ? 64 : 0) | (_canDoBarkJump ? 128 : 0);
     s.flags2 = static_cast<int>(_heldGrabbableId);
     s.aux = static_cast<uint8_t>(_surfaceTypeStandingOn);
@@ -465,6 +491,7 @@ bool LevelObjectDog::NetGet(NetworkLevelObjectDynEntState& s) const
     s.t4 = _stunTimer;
     s.t5 = _barkCooldownTimer;
     s.t6 = _terrainDesiredMoveSpeed;
+    s.t7 = _digCooldownTimer;
     s.interactionCause = _interactionCauseSlot;
 	s.interactionDepth = _interactionDepth;
     s.terrainTargetTileX = _terrainTargetTileX;
@@ -482,7 +509,7 @@ void LevelObjectDog::NetSet(const NetworkLevelObjectDynEntState& s)
 
     _isFacingLeft = (s.flags & 4) != 0;
     _inputJumpPrev = (s.flags & 8) != 0;
-    _inputDigPrev = (s.flags & 16) != 0;
+
     _inputBarkPrev = (s.flags & 32) != 0;
     _isGrounded = (s.flags & 64) != 0;
     _canDoBarkJump = (s.flags & 128) != 0;
@@ -493,7 +520,8 @@ void LevelObjectDog::NetSet(const NetworkLevelObjectDynEntState& s)
     _jumpTimer = s.t0; _coyoteTimer = s.t1; _jumpInputBufferTimer = s.t2;
     _inputAxisXPrev = s.t3;
     _stunTimer = std::min(s.t4, kStunMaxTime);
-    _barkCooldownTimer = s.t5;
+    _barkCooldownTimer = std::min(s.t5, kBarkCooldown);
+    _digCooldownTimer = std::min(s.t7, kDigCooldownTime);
     if (s.interactionCause == kInteractionNoCause || (s.interactionCause >= 0 && s.interactionCause < kMaxSlots)) _interactionCauseSlot = s.interactionCause;
     else _interactionCauseSlot = kInteractionNoCause;
     _interactionDepth = s.interactionDepth;
@@ -543,7 +571,7 @@ void LevelObjectDog::OnTrampoline(const LevelObject* trampoline, float prevVeloc
     _canDoBarkJump = true;
     LevelObject::OnTrampoline(trampoline, prevVelocityY);
 
-    if (_state == DogState::Default && (_jumpInputBufferTimer > 0.0f || _inputJump))
+    if (_state == DogState::Default && (_jumpInputBufferTimer > 0.0f || _inputJump) && _waterSubmersionThisFrame >= 0.0f)
     {
         SetVelocityY(GetVelocityY() * kTrampolineJumpBoost);
         _jumpInputBufferTimer = 0.0f;

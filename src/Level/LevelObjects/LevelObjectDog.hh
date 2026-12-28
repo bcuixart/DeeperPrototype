@@ -51,6 +51,8 @@ public:
 
     float GetSlopeAcceleration() const override { return (_state == DogState::Sliding || _state == DogState::Stunned) ? kSlideAcceleration : 0.0f; }
 
+    float GetBuoyancy() const override { return _isDiving ? 0.0f : kDogBuoyancy; }
+
     bool IsInDefaultState() const { return _state == DogState::Default; }
 
     bool TryToGrabObject(LevelObject* obj);
@@ -92,6 +94,13 @@ private:
     static constexpr float kInteractionVelocityX = 12.0f;
     static constexpr float kInteractionVelocityY = 15.0f;
 
+    static constexpr float kDogBuoyancy = 2.0f;
+    // Derived, not synced
+    bool _isDiving{ false };
+    float _waterSubmersionThisFrame{ 0.0f };
+
+	static constexpr float kDiveAccel = 15.0f;
+
     static constexpr float kTrampolineJumpBoost = 1.2f;
 
     static constexpr float kSlideInitialSpeed = 0.5f;
@@ -104,6 +113,9 @@ private:
 
     static constexpr float kJumpInputBufferTime = 0.1f;
     float _jumpInputBufferTimer{0.0f};
+
+	static constexpr float kDigCooldownTime = 0.1f;
+	float  _digCooldownTimer{0.0f};
 
     static constexpr float kInputTerrainMoveSpeed = 10.0f;
 

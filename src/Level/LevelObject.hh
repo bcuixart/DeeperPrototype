@@ -88,7 +88,7 @@ public:
 	float GetTerrainDesiredMoveSpeed() const { return _terrainDesiredMoveSpeed; }
 
 	virtual float GetBuoyancy() const { return 2.0f; }
-	virtual float GetWaterDrag() const { return 0.5f; }
+	virtual float GetWaterDrag() const { return 0.05f; }
 
 	virtual uint8_t GetInteractionCauseSlot() const { return kInteractionNoCause; }
 	virtual uint8_t GetInteractionDepth() const { return 0; }

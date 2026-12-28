@@ -332,6 +332,13 @@ void Level::SetWaterLevel(uint8_t waterLevel)
 	_water->SetWaterLevel(waterLevel, (float)kMaxLevelWidth, (float)kMaxLevelHeight);
 }
 
+float Level::GetObjectWaterSubmersion(const LevelObject* object) const
+{
+	if (!object) return 0.0f;
+
+	return _physicsManager.GetObjectWaterSubmersion(object);
+}
+
 bool Level::PlaceObjectById(uint8_t id, int x, int y)
 {
     auto it = levelObjectsList.find(id);
