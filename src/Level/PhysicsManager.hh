@@ -50,7 +50,7 @@ public:
 
 	static constexpr float kFrictionStopVelocity = 0.05f;
 
-    static constexpr float kMinTrampolineBounceVelocity = 5.0f;
+    static constexpr float kMinTrampolineBounceVelocity = 10.0f;
 
     static constexpr float kTestTolerance = 0.01f;
 

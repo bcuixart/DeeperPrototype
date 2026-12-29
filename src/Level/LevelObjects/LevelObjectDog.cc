@@ -76,7 +76,8 @@ void LevelObjectDog::Update_Default(const float deltaTime)
     }
 
     // Coyote time accounts for grounded check, input buffer accounts for input
-    if (_coyoteTimer > 0.0f && _jumpInputBufferTimer > 0.0f && !_isJumping && !digging)
+    // We can't jump if we're moving upwards faster than the jump velocity (can only happen if rising quickly out of the water)
+    if (_coyoteTimer > 0.0f && _jumpInputBufferTimer > 0.0f && !_isJumping && !digging && GetVelocityY() >= kJumpVelocity)
     {
         StartJump();
     }
@@ -97,7 +98,7 @@ void LevelObjectDog::Update_Default(const float deltaTime)
     // Bark and bark jump mechanic
     if (_inputBark && !_inputBarkPrev && _barkCooldownTimer <= 0.0f)
     {
-        if (_canDoBarkJump && !digging)
+        if (_canDoBarkJump && !digging && GetVelocityY() >= kBarkJumpVelocity)
         {
             DoBarkJump();
         }
@@ -173,7 +174,7 @@ void LevelObjectDog::Update_Sliding(const float deltaTime)
 	_isFacingLeft = (GetVelocityX() < 0.0f);
 
     // Coyote time accounts for grounded check, input buffer accounts for input
-    if (_coyoteTimer > 0.0f && _jumpInputBufferTimer > 0.0f)
+    if (_coyoteTimer > 0.0f && _jumpInputBufferTimer > 0.0f && GetVelocityY() >= kJumpVelocity)
     {
         StartJump();
 
@@ -181,10 +182,10 @@ void LevelObjectDog::Update_Sliding(const float deltaTime)
         return;
     }
 
-        // Bark and bark jump mechanic
+    // Bark and bark jump mechanic
     if (_inputBark && !_inputBarkPrev && _barkCooldownTimer <= 0.0f)
     {
-        if (_canDoBarkJump)
+        if (_canDoBarkJump && GetVelocityY() >= kBarkJumpVelocity)
         {   
             DoBarkJump(); 
             _state = DogState::Default;
@@ -569,6 +570,8 @@ void LevelObjectDog::OnTrampoline(const LevelObject* trampoline, float prevVeloc
     if (_state == DogState::InTerrain) return;
 
     _canDoBarkJump = true;
+
+	// Call the base class trampoline logic (velocity change and minimum bounce velocity)
     LevelObject::OnTrampoline(trampoline, prevVelocityY);
 
     if (_state == DogState::Default && (_jumpInputBufferTimer > 0.0f || _inputJump) && _waterSubmersionThisFrame >= 0.0f)
