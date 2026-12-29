@@ -3,7 +3,7 @@
 
 #include <raylib.h>
 
-#include "AssetManager.hh"
+#include "SpriteManager.hh"
 
 class LevelBackground {
 public:

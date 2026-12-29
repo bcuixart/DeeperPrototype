@@ -6,7 +6,7 @@
 #include <iostream>
 #include <cstdint>
 
-#include "AssetManager.hh"
+#include "SpriteManager.hh"
 #include "PhysicsProperties.hh"
 #include "PhysicsManager.hh"
 #include "NetworkLevelObjectDynEntState.hh"

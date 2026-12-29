@@ -15,7 +15,7 @@ void LevelBackgroundSnow::Update(const float deltaTime)
 
 void LevelBackgroundSnow::Render(const float deltaTime) const
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::BackgroundSnow);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::BackgroundSnow);
 
     constexpr float kPixelsPerTile = 16.0f;
 

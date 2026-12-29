@@ -32,7 +32,7 @@ void LevelObjectBallTennis::Update(const float deltaTime)
 
 void LevelObjectBallTennis::Render(const float deltaTime) const 
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::BallTennis);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::BallTennis);
 
     const float spriteSize = 1.0f;
 

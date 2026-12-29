@@ -9,7 +9,7 @@
 #include <memory> 
 #include <string>
 
-#include "AssetManager.hh"
+#include "SpriteManager.hh"
 #include "InputManager.hh"
 #include "Network/NetworkManager.hh"
 #include "Network/ClockSync.hh"
@@ -162,7 +162,7 @@ private:
 	static constexpr uint32_t kInputHistory = 64;
 	std::array<std::array<uint8_t, MAX_PLAYERS>, kInputHistory> _usedInputs{};
 
-	std::unique_ptr<AssetManager> _assetManager = nullptr;
+	std::unique_ptr<SpriteManager> _spriteManager = nullptr;
 	std::unique_ptr<InputManager> _inputManager = nullptr;
 	std::unique_ptr<NetworkManager> _networkManager = nullptr;
 	std::unique_ptr<MenuManager> _menuManager = nullptr;

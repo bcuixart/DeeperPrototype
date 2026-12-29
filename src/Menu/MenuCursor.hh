@@ -7,7 +7,7 @@
 #include <algorithm>
 
 #include "InputManager.hh"
-#include "AssetManager.hh"
+#include "SpriteManager.hh"
 #include "MenuConstants.hh"
 #include "Network/NetworkTypes.hh"
 

@@ -436,7 +436,7 @@ GrabbableType LevelObjectDog::GetHeldGrabbableType() const
 
 void LevelObjectDog::Render(const float deltaTime) const 
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId((uint8_t)TextureId::DogTest_Long + _dogType));
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId((uint8_t)SpriteId::DogTest_Long + _dogType));
 
     const float spriteSize = 2.0f;
 
@@ -454,7 +454,7 @@ void LevelObjectDog::Render(const float deltaTime) const
     {
         if (_level->GetGrabbableType(_heldGrabbableId) == GrabbableType::Bone)
         {
-            const Texture2D& boneTex = AssetManager::instance->GetTexture(TextureId::Bone);
+            const Texture2D& boneTex = SpriteManager::instance->GetTexture(SpriteId::Bone);
 
             src = { 0.0f, 0.0f, 14.0f, 7.0f };    
             Rectangle dst = {

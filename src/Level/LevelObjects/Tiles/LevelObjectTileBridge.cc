@@ -16,7 +16,7 @@ void LevelObjectTileBridge::Update(const float deltaTime)
 
 void LevelObjectTileBridge::Render(const float deltaTime) const
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::TilesetBridge);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::TilesetBridge);
 
     const float tile_size = 16;
     Rectangle src = { _spriteIndex * tile_size, 0, tile_size, tile_size };

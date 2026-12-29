@@ -111,7 +111,7 @@ void MenuCursor::Render(const float deltaTime)
 {
 	if (!_isActive) return;
 
-	const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::MenuCursorTest);
+	const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::MenuCursorTest);
 
     Rectangle src = { 16.0f * (float)_pose, 0.0f, 16.0f, 16.0f };
     Rectangle dst = {

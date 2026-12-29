@@ -15,7 +15,7 @@ void LevelBackgroundHood::Update(const float deltaTime)
 
 void LevelBackgroundHood::Render(const float deltaTime) const
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::BackgroundHood);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::BackgroundHood);
 
     constexpr float kPixelsPerTile = 16.0f;
 

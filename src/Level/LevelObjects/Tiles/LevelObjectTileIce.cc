@@ -16,7 +16,7 @@ void LevelObjectTileIce::Update(const float deltaTime)
 
 void LevelObjectTileIce::Render(const float deltaTime) const
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::TilesetIce);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::TilesetIce);
 
     int col = _spriteIndex % 7;
     int row = _spriteIndex / 7;

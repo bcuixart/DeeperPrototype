@@ -1,11 +1,11 @@
-#ifndef ASSETMANAGER_HH
-#define ASSETMANAGER_HH
+#ifndef SPRITEMANAGER_HH
+#define SPRITEMANAGER_HH
 
 #include <array>
 #include <cstddef>
 #include <raylib.h>
 
-enum class TextureId 
+enum class SpriteId 
 {
     MenuCursorTest,
     DogTest_Long,
@@ -30,23 +30,23 @@ enum class TextureId
     BackgroundCity,
     BackgroundSnow,
     BackgroundBeach,
-	Count // Last element to keep track of the number of textures
+	Count // Last element to keep track of the number of sprites
 };
 
-class AssetManager {
+class SpriteManager {
 public:
-    AssetManager();
-    ~AssetManager();
+    SpriteManager();
+    ~SpriteManager();
 
-    const Texture2D& GetTexture(TextureId id) const;
+    const Texture2D& GetTexture(SpriteId id) const;
 
-    static AssetManager* instance;
+    static SpriteManager* instance;
 
 private:
-    void LoadTextures();
-    void UnloadTextures();
+    void LoadSprites();
+    void UnloadSprites();
 
-    std::array<Texture2D, (size_t)TextureId::Count> _textures{};
+    std::array<Texture2D, (size_t)SpriteId::Count> _sprites{};
 };
 
 #endif

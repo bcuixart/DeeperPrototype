@@ -19,7 +19,7 @@ void LevelObjectTileSand::Render(const float deltaTime) const
 {
     if (_isBroken) return;
 
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::TilesetSand);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::TilesetSand);
 
     int col = _spriteIndex % 7;
     int row = _spriteIndex / 7;

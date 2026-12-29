@@ -16,7 +16,7 @@ void LevelObjectTileGround::Update(const float deltaTime)
 
 void LevelObjectTileGround::Render(const float deltaTime) const
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::TilesetGround);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::TilesetGround);
 
     int col = _spriteIndex % 11;
     int row = _spriteIndex / 11;

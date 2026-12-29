@@ -14,7 +14,7 @@ void LevelObjectDogHouse::Update(const float deltaTime)
 
 void LevelObjectDogHouse::Render(const float deltaTime) const 
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::DogHouse);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::DogHouse);
 
     constexpr float kPixelsPerTile = 16.0f;
 

@@ -15,7 +15,7 @@ void LevelBackgroundPark::Update(const float deltaTime)
 
 void LevelBackgroundPark::Render(const float deltaTime) const
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::BackgroundPark);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::BackgroundPark);
 
     constexpr float kPixelsPerTile = 16.0f;
 

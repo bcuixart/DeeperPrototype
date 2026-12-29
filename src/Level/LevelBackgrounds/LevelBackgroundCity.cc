@@ -15,7 +15,7 @@ void LevelBackgroundCity::Update(const float deltaTime)
 
 void LevelBackgroundCity::Render(const float deltaTime) const
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::BackgroundCity);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::BackgroundCity);
 
     constexpr float kPixelsPerTile = 16.0f;
 

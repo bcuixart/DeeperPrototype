@@ -29,7 +29,7 @@ void LevelObjectHydrant001::Update(const float deltaTime)
 
 void LevelObjectHydrant001::Render(const float deltaTime) const 
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::Hydrant001);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::Hydrant001);
 
     constexpr float kPixelsPerTile = 16.0f;
 
@@ -140,7 +140,7 @@ void LevelObjectHydrant001Water::Render(const float deltaTime) const
 {
     if (!_isActive) return;
 
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::Hydrant001Water);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::Hydrant001Water);
 
     constexpr float kPixelsPerTile = 16.0f;
     constexpr float kSrcWidth = 21.0f;

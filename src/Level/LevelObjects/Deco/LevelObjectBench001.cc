@@ -12,7 +12,7 @@ void LevelObjectBench001::Update(const float deltaTime)
 
 void LevelObjectBench001::Render(const float deltaTime) const 
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::Bench001);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::Bench001);
 
     constexpr float kPixelsPerTile = 16.0f;
 

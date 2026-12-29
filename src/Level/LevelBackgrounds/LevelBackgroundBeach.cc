@@ -15,7 +15,7 @@ void LevelBackgroundBeach::Update(const float deltaTime)
 
 void LevelBackgroundBeach::Render(const float deltaTime) const
 {
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::BackgroundBeach);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::BackgroundBeach);
 
     constexpr float kPixelsPerTile = 16.0f;
 

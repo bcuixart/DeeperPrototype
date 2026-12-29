@@ -24,7 +24,7 @@ GameManager::GameManager()
     GameManager::instance = this;
 	_gameState = GameState::PLAYER_SETTINGS;
 
-	_assetManager = std::make_unique<AssetManager>();
+	_spriteManager = std::make_unique<SpriteManager>();
 	_inputManager = std::make_unique<InputManager>();
     _roundManager = std::make_unique<RoundManager>();
     _matchManager = std::make_unique<MatchManager>();

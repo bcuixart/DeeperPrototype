@@ -16,7 +16,7 @@ void LevelObjectBone::Render(const float deltaTime) const
 {
     if (_wasGrabbed) return;
 
-    const Texture2D& tex = AssetManager::instance->GetTexture(TextureId::Bone);
+    const Texture2D& tex = SpriteManager::instance->GetTexture(SpriteId::Bone);
 
     Rectangle src = { 0.0f, 0.0f, 14.0f, 7.0f };
     Rectangle dst = {
